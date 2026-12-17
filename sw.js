@@ -13,13 +13,19 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  if (req.mode === 'navigate') {
+    // 打开 App：在线时优先拿最新版，断网时用缓存
+    e.respondWith(fetch(req).then(function (res) {
+      if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put('./index.html', copy); }); }
+      return res;
+    }).catch(function () { return caches.match('./index.html'); }));
+    return;
+  }
   e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
     if (hit) return hit;
     return fetch(req).then(function (res) {
       if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
       return res;
-    }).catch(function () {
-      if (req.mode === 'navigate') return caches.match('./index.html');
     });
   }));
 });

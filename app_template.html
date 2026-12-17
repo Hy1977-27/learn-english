@@ -197,6 +197,129 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer}
 .confirm-btns .btn{height:50px;font-size:16.5px}
 .about{text-align:center;font-size:13px;color:var(--ink3);line-height:1.8;margin-top:22px}
 
+/* ---------- 开口练 · 情景问答（v0.2） ---------- */
+.qa-banner{position:relative;overflow:hidden;margin-top:14px;border-radius:24px;padding:17px 18px 15px;background:linear-gradient(150deg,#FFF6E7 0%,#FBE7C8 100%);border:1px solid #F1DDBD;box-shadow:0 8px 22px rgba(160,110,40,.10);cursor:pointer;-webkit-user-select:none;user-select:none}
+.qa-banner:active{transform:scale(.995)}
+.qa-b-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qa-badge{font-size:13px;font-weight:800;color:#9A5A12;background:#F8E2BE;border-radius:999px;padding:4px 10px;letter-spacing:.3px}
+.qa-b-count{font-size:13px;color:#8B6A3D;font-weight:600}
+.qa-b-title{font-size:19px;font-weight:800;color:#4B3315;line-height:1.4;letter-spacing:.2px}
+.qa-b-desc{font-size:14.5px;color:#7C6038;margin-top:4px;line-height:1.5}
+.qa-b-cta{margin-top:12px;display:inline-flex;align-items:center;gap:4px;font-size:16px;font-weight:800;color:#1B5541;background:#fff;border-radius:12px;padding:8px 14px;box-shadow:0 2px 0 #E3CFA9}
+
+.qa-intro{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px 18px 16px;box-shadow:var(--shadow)}
+.qa-intro-title{font-size:20px;font-weight:800;margin-bottom:6px}
+.qa-intro-desc{font-size:15.5px;color:var(--ink2);line-height:1.6}
+.qa-steps{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.qa-steps span{font-size:13px;font-weight:700;color:var(--green-d);background:var(--green-l);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.qa-prog{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ink2)}
+.qa-prog .mp-bar{flex:1}
+.qa-prog span{white-space:nowrap}
+.qa-ok{margin-top:12px;background:var(--green-l);color:var(--green-d);border-radius:14px;padding:10px 14px;font-size:14.5px;font-weight:700;line-height:1.5}
+.qa-ok span{font-weight:500;opacity:.85;margin-left:4px}
+.qa-warn{margin-top:12px;background:var(--amber-l);color:#7A5018;border-radius:16px;padding:12px 14px;font-size:14.5px;line-height:1.55;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.qa-warn b{font-weight:800}
+.btn.small{height:42px;padding:0 14px;font-size:15px;border-radius:12px;flex:none;width:auto;box-shadow:0 3px 0 var(--green-d)}
+.btn.ghost.small{box-shadow:none;border-radius:12px;height:42px;padding:0 14px;font-size:15px}
+.qa-emoji{background:var(--amber-l)!important}
+.qa-foot-note{text-align:center;font-size:12.5px;color:var(--ink3);margin-top:16px;line-height:1.7}
+
+.key-help{margin-top:0!important;margin-bottom:12px!important}
+.key-input{width:100%;height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);padding:0 14px;font-size:16px;color:var(--ink);font-family:inherit;margin:0 0 10px;outline:none;-webkit-appearance:none;appearance:none}
+.key-input:focus{border-color:var(--green);background:#fff}
+.key-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.key-row .btn{height:50px;font-size:16.5px;border-radius:14px}
+.key-status{font-size:14px;color:var(--ink2);margin-top:10px;line-height:1.55}
+.key-status.ok{color:var(--green-d);font-weight:700}
+.key-status.err{color:var(--red);font-weight:700}
+.key-clear{background:none;border:none;color:var(--ink3);font-size:13px;text-decoration:underline;padding:6px 0 0;display:block;margin-top:4px}
+
+.qa-q-card .scene-tag,.qa-fb-card .scene-tag{display:flex;width:-moz-fit-content;width:fit-content;margin-bottom:10px}
+.qa-prompt{display:block;width:-moz-fit-content;width:fit-content;font-size:13.5px;font-weight:800;letter-spacing:1px;color:#9A5A12;background:var(--amber-l);padding:4px 11px;border-radius:999px;margin-bottom:10px}
+.qa-q-card .en{font-size:clamp(23px,6.9vw,29px)}
+.qa-q-card .audio-row{margin:14px 0}
+.qa-q-card .zh{padding-top:14px}
+.qa-q-card .tip{margin-top:14px;font-size:15.5px}
+.qa-q-card .fb-nat-en{margin:6px 0 2px}
+
+.ask-actions{display:flex;flex-direction:column;gap:10px}
+.btn.hint-btn{background:#fff;border:1.5px solid var(--line);color:var(--ink);border-radius:16px;height:50px;font-size:17px;font-weight:700}
+.btn.hint-btn:active{background:var(--soft)}
+.btn.record-btn{height:64px;font-size:21px;border-radius:20px;letter-spacing:.5px}
+.ask-tip{text-align:center;font-size:13.5px;color:var(--ink3);margin-top:10px}
+
+.hint-panel{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 16px 14px;box-shadow:var(--shadow)}
+.hint-h{font-size:14px;font-weight:800;color:#A9681F;letter-spacing:.5px;margin-bottom:10px}
+.hint-frames{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.hint-frames span{font-size:15.5px;font-weight:700;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.hint-keys{font-size:13.5px;color:var(--ink2);margin-bottom:6px;line-height:1.7}
+.hint-keys b{color:var(--ink);font-weight:700}
+.ref-ans{display:flex;align-items:center;gap:8px;background:var(--green-l);border-radius:14px;padding:10px 10px 10px 13px;margin-top:8px}
+.ref-txt{flex:1;min-width:0}
+.ref-en{font-size:17.5px;font-weight:700;line-height:1.4;color:var(--ink)}
+.ref-zh{font-size:13.5px;color:var(--ink2);margin-top:1px}
+.ref-play{flex:none;width:42px;height:42px;border-radius:50%;border:none;background:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.ref-play:active{background:var(--green-s)}
+.ref-tip{font-size:13.5px;color:var(--ink2);margin-top:10px;line-height:1.6}
+
+.rec-box{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 16px 20px}
+.rec-pulse{width:92px;height:92px;border-radius:50%;background:var(--red-l);display:flex;align-items:center;justify-content:center;font-size:40px;position:relative;margin-bottom:18px}
+.rec-pulse::before,.rec-pulse::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid rgba(181,74,54,.32);animation:recPulse 1.6s ease-out infinite}
+.rec-pulse::after{animation-delay:.8s}
+@keyframes recPulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.65);opacity:0}}
+.rec-time{font-size:34px;font-weight:800;letter-spacing:1px;color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums}
+.rec-label{font-size:16px;color:var(--ink2);margin-top:4px}
+
+.qa-process-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:36px 20px;min-height:240px;justify-content:center}
+.spinner{width:40px;height:40px;border-radius:50%;border:4px solid #EDE4D5;border-top-color:var(--green);animation:spin .9s linear infinite;margin-bottom:16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stage-text{font-size:18px;font-weight:700;color:var(--ink)}
+.stage-transcript{margin-top:14px;background:var(--soft);border-radius:12px;padding:10px 14px;font-size:16px;color:var(--ink);line-height:1.55;text-align:left;width:100%;word-break:break-word}
+.stage-sub{font-size:14px;color:var(--ink3);margin-top:8px}
+
+.qa-fb-card{padding:20px 18px}
+.fb-block{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.fb-block.fb-first{margin-top:8px;padding-top:0;border-top:none}
+.fb-label{font-size:13px;font-weight:800;color:var(--ink2);letter-spacing:1px;margin-bottom:6px}
+.fb-transcript{font-size:19px;font-weight:700;line-height:1.5;color:var(--ink);word-break:break-word}
+.fb-edit-link{background:none;border:none;color:var(--ink2);font-size:14px;padding:7px 0 0;text-decoration:underline;font-family:inherit}
+.edit-box{margin-top:8px}
+.edit-box textarea{width:100%;font-family:inherit;font-size:17px;line-height:1.5;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);resize:vertical;outline:none}
+.edit-box textarea:focus{border-color:var(--green);background:#fff}
+.edit-btns{display:flex;gap:8px;margin-top:8px;justify-content:flex-end;flex-wrap:wrap}
+.fb-meaning{margin-top:12px;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.fb-meaning.ok{background:var(--green-l);color:var(--green-d)}
+.fb-meaning.off{background:var(--amber-l);color:#7A5018}
+.fb-meaning b{font-size:16.5px;font-weight:800}
+.fb-meaning span{font-size:14.5px;line-height:1.55}
+.fb-praise{font-size:14.5px;color:var(--green-d);font-weight:600;margin-top:8px;line-height:1.5}
+.fb-nat-en{font-size:22px;font-weight:800;line-height:1.4;color:var(--ink);letter-spacing:.1px;word-break:break-word}
+.fb-nat-zh{font-size:15.5px;color:var(--ink2);margin-top:3px}
+.fb-audio{margin:12px 0 0}
+.fb-audio .audio-btn{height:46px;font-size:16px}
+.fb-alt{margin-top:10px;font-size:15px;color:var(--ink2);line-height:1.55;word-break:break-word}
+.fb-alt span{color:var(--ink3);margin-right:4px}
+.fb-alt em{font-style:normal;color:var(--ink3);display:block;font-size:13.5px}
+.fb-good{margin-top:14px;background:var(--green-l);color:var(--green-d);border-radius:14px;padding:10px 14px;font-size:15px;font-weight:700}
+.fix-item{background:var(--amber-t);border-radius:14px;padding:10px 13px;margin-top:8px}
+.fix-diff{font-size:16.5px;font-weight:700;line-height:1.55;color:var(--ink);word-break:break-word}
+.fix-diff s{color:var(--red);text-decoration-thickness:1.5px;font-weight:600}
+.fix-diff b{color:var(--green-d);font-weight:800}
+.fix-why{font-size:14.5px;color:#6B5A44;margin-top:3px;line-height:1.6}
+.qa-feedback-foot{display:grid;grid-template-columns:1fr 1.45fr;gap:10px}
+.qa-feedback-foot .btn{height:56px;font-size:18px;border-radius:16px;box-shadow:none}
+.qa-feedback-foot .btn.primary{box-shadow:0 4px 0 var(--green-d)}
+.qa-feedback-foot .btn.ghost{height:56px;font-size:17px}
+.qa-error{margin-top:10px;background:var(--red-l);color:var(--red);border-radius:14px;padding:10px 14px;font-size:14.5px;line-height:1.55}
+.qa-retry-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.qa-retry-row .btn{height:54px;font-size:17px;border-radius:16px}
+.recheck-ok{margin-top:14px;background:var(--green-l);color:var(--green-d);border-radius:16px;padding:14px 16px;font-size:19px;font-weight:800;text-align:center}
+.recheck-miss{margin-top:14px;background:var(--amber-l);border-radius:16px;padding:12px 15px;color:#7A5018}
+.recheck-miss b{display:block;font-size:17px;font-weight:800;margin-bottom:4px}
+.recheck-miss span{font-size:15px;line-height:1.7}
+.recheck-miss em{font-style:normal;display:inline-block;background:#fff;border-radius:8px;padding:1px 8px;margin:2px 3px 2px 0;font-weight:700;color:var(--ink)}
+.recheck-tip{font-size:13.5px;margin-top:6px;opacity:.85}
+
 .done-note{text-wrap:balance}
 @media (max-height: 650px){
   .session .card{padding:16px 16px}
@@ -213,6 +336,11 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer}
   .grade{min-height:62px;padding:9px 4px 8px}
   .recall-card.revealed .en{font-size:22px}
   .recall-card.revealed .audio-row{margin:10px 0 0}
+  .rec-box{padding:12px 12px 10px}
+  .rec-pulse{width:72px;height:72px;font-size:32px;margin-bottom:10px}
+  .rec-time{font-size:28px}
+  .qa-q-card .en{font-size:21px}
+  .fb-nat-en{font-size:20px}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
@@ -224,6 +352,7 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer}
 (function(){
 'use strict';
 var DATA = /*__DATA__*/;
+var QA_DATA = /*__QA_DATA__*/;
 var AUDIO = /*__AUDIO__*/;
 
 var SCENES = DATA.scenes, GROUPS = DATA.groups;
@@ -238,7 +367,7 @@ SCENES.forEach(function(s){
 var TOTAL = Object.keys(ITEM).length;
 var STORE = 'travel-english-v1';
 var INTERVALS = [1, 3, 7, 15, 30, 60, 120];
-var DEFAULT = { v:1, prog:{}, stats:{ streak:0, last:null, days:{} }, settings:{ dailyNew:10 } };
+var DEFAULT = { v:1, prog:{}, qa:{}, stats:{ streak:0, last:null, days:{} }, settings:{ dailyNew:10 } };
 
 function freshDefault(){ return JSON.parse(JSON.stringify(DEFAULT)); }
 function load(){
@@ -247,6 +376,7 @@ function load(){
     if (r && r.v === 1) {
       var base = freshDefault();
       base.prog = r.prog || {};
+      base.qa = r.qa || {};
       base.stats = Object.assign(base.stats, r.stats || {});
       base.stats.days = (r.stats && r.stats.days) || {};
       base.settings = Object.assign(base.settings, r.settings || {});
@@ -289,7 +419,7 @@ function unseenItems(){
 }
 function dayRec(){
   var t = today();
-  if (!state.stats.days[t]) state.stats.days[t] = { n:0, r:0 };
+  if (!state.stats.days[t]) state.stats.days[t] = { n:0, r:0, q:0 };
   return state.stats.days[t];
 }
 function dayNew(){ var r = state.stats.days[today()]; return (r && r.n) || 0; }
@@ -574,7 +704,7 @@ function renderHome(){
 
   return '<header class="top"><div><div class="brand">旅行英语</div><div class="brand-sub">出国玩，开口就能用</div></div>' +
     '<div class="streak">' + (streak > 0 ? '🔥 <b>' + streak + '</b> 天' : '🌱 新开始') + '</div></header>' +
-    hero +
+    hero + qaBanner() +
     '<section><div class="sec-head"><div><div class="sec-title">保命 50 句</div><div class="sec-desc">先学这个，一周拿下，出门心里先有底</div></div></div>' +
     '<div class="list-card">' + ess.map(sceneRow).join('') + '</div></section>' +
     '<section><div class="sec-head"><div><div class="sec-title">旅行场景</div><div class="sec-desc">11 个场景，按行程顺序排好，每场景 15 句</div></div></div>' +
@@ -706,7 +836,7 @@ function renderDone(sm){
 function renderSettings(){
   var learned = learnedCount();
   var daysStudied = 0;
-  for (var k in state.stats.days) { var d = state.stats.days[k]; if ((d.n || 0) + (d.r || 0) > 0) daysStudied++; }
+  for (var k in state.stats.days) { var d = state.stats.days[k]; if ((d.n || 0) + (d.r || 0) + (d.q || 0) > 0) daysStudied++; }
   var segs = [5, 10, 15, 20].map(function(n){
     return '<button class="seg-btn' + (n === state.settings.dailyNew ? ' on' : '') + '" data-act="set-daily" data-n="' + n + '">' + n + ' 句</button>';
   }).join('');
@@ -716,6 +846,7 @@ function renderSettings(){
   return '<div class="sub-top"><button class="back-btn" data-act="back">‹ 返回</button><div class="sub-title">设置</div></div>' +
     '<section class="set-card"><div class="set-title">每天新学几句</div><div class="seg">' + segs + '</div>' +
       '<div class="set-note">按每天 15～20 分钟设计，10 句最合适。想轻松一点就改成 5 句，贵在天天来。</div></section>' +
+    qaSettingsCard() +
     '<section class="set-card"><div class="set-title">试试发音</div>' +
       '<div class="audio-row"><button class="audio-btn" data-act="play" data-id="s1-01" data-slow="1">🐢 慢速</button><button class="audio-btn" data-act="play" data-id="s1-01" data-slow="0">🔊 常速</button></div>' +
       '<div class="set-note">没声音？先看 iPhone 侧面的静音键有没有打开，再把音量调大。</div></section>' +
@@ -725,8 +856,10 @@ function renderSettings(){
       '<div><b>' + daysStudied + '</b><span>累计学习天数</span></div>' +
     '</div></section>' +
     '<section class="set-card"><div class="set-title">清空学习记录</div>' + resetBox + '</section>' +
-    '<div class="about">旅行英语 v0.1 · 215 句 · 美式女声<br>学习记录只保存在这台手机上，不联网也能用</div>';
+    '<div class="about">旅行英语 v0.2 · 215 句卡片 + 33 道开口练问答<br>学习记录只保存在这台手机上，不联网也能用基础功能</div>';
 }
+
+/*__QA_CODE__*/
 
 /* ---------- render & events ---------- */
 var app = document.getElementById('app');
@@ -739,6 +872,10 @@ function render(keepScroll){
   else if (view.name === 'session') html = renderSession();
   else if (view.name === 'done') html = renderDone(view.summary);
   else if (view.name === 'settings') html = renderSettings();
+  else if (view.name === 'qa') html = renderQA();
+  else if (view.name === 'qa_pack') html = renderQAPack(view.id);
+  else if (view.name === 'qa_session') html = renderQASession();
+  else if (view.name === 'qa_done') html = renderQADone(view.summary);
   else html = renderHome();
   app.innerHTML = html;
   if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
@@ -749,6 +886,7 @@ app.addEventListener('click', function(e){
   if (!el) return;
   var act = el.getAttribute('data-act');
   var id = el.getAttribute('data-id');
+  if (qaClick(act, el)) return;
   if (act === 'start-daily') { startSession('daily', null, { name:'home' }); return; }
   if (act === 'start-extra') { startSession('extra', null, { name:'home' }); return; }
   if (act === 'open-scene') { view = { name:'scene', id:id, back:{ name:'home' } }; render(); return; }
@@ -783,6 +921,8 @@ app.addEventListener('click', function(e){
   if (act === 'silent-help') { toast('没声音？先看手机侧面的静音键，再把音量调大'); return; }
 });
 
+app.addEventListener('input', function(e){ qaInput(e); });
+
 window.addEventListener('keydown', function(e){
   if (view.name !== 'session' || !session) return;
   if (e.target && e.target.closest && e.target.closest('button')) return;
@@ -804,7 +944,11 @@ window.__te = {
   get state(){ return state; },
   get session(){ return session; },
   get view(){ return view; },
-  get audio(){ return audioEl; }
+  get audio(){ return audioEl; },
+  get qa(){ return qa; },
+  get rec(){ return rec; },
+  get qaLast(){ return qaLast; },
+  refresh: function(){ render(); }
 };
 
 if ('serviceWorker' in navigator) {

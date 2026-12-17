@@ -1,7 +1,7 @@
 {
   "name": "旅行英语 · 开口就能用",
   "short_name": "旅行英语",
-  "description": "215 句旅行英语，每天 15 分钟：听发音、开口说、按 1/3/7/15 天自动复习。",
+  "description": "215 句旅行英语 + 33 道情景问答（开口练，AI 帮你改语法、给更自然的说法）。",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,0 +1,469 @@
+{
+  "packs": [
+    {
+      "id": "p-essentials",
+      "group": "essentials",
+      "title": "保命 50 句 · 开口练",
+      "emoji": "🆘",
+      "note": "遇到状况时最常用的开口句。对方问什么，你就把对应的保命句说出来。",
+      "questions": [
+        {
+          "id": "ess-01",
+          "q_en": "Hello, can I help you?",
+          "q_zh": "你好，需要帮忙吗？",
+          "tip": "你想求助：告诉对方你的英语不太好，请帮帮你、说慢一点。",
+          "hints": ["Could you help me, please?", "I don't speak much English."],
+          "keys": ["speak English 说英语", "slowly 慢慢地", "help 帮忙"],
+          "answers": [
+            { "en": "Could you help me, please? I don't speak much English.", "zh": "能帮帮我吗？我英语说得不太好。" },
+            { "en": "I don't speak much English. Could you speak more slowly?", "zh": "我英语说得不太好，你能说慢一点吗？" }
+          ],
+          "answers_tip": "先说 I don't speak much English. 对方通常会自动放慢速度。"
+        },
+        {
+          "id": "ess-02",
+          "q_en": "Hi, are you looking for something?",
+          "q_zh": "你好，你在找什么东西吗？",
+          "tip": "你在找洗手间：先说是的，再问它在哪里。",
+          "hints": ["I'm looking for ...", "Where is ...?"],
+          "keys": ["restroom 洗手间", "looking for 寻找"],
+          "answers": [
+            { "en": "Yes. I'm looking for the restroom. Where is it?", "zh": "是的，我在找洗手间，它在哪里？" },
+            { "en": "Yes, where is the restroom, please?", "zh": "是的，请问洗手间在哪里？" }
+          ],
+          "answers_tip": "美国说 restroom 或 bathroom，不说 toilet。"
+        },
+        {
+          "id": "ess-03",
+          "q_en": "Hello, this is the front desk. How may I help you?",
+          "q_zh": "你好，这里是酒店前台，有什么可以帮您？",
+          "tip": "电话里听不清：告诉对方听不太清，请再说一遍。",
+          "hints": ["Sorry, I can't hear you.", "Could you say that again?"],
+          "keys": ["hear 听见", "say that again 再说一遍", "speak more slowly 说慢一点"],
+          "answers": [
+            { "en": "Sorry, I can't hear you. Could you say that again?", "zh": "抱歉，我听不太清，你能再说一遍吗？" },
+            { "en": "Sorry, I don't understand. Could you speak more slowly?", "zh": "抱歉，我没听懂，你能说慢一点吗？" }
+          ],
+          "answers_tip": "电话里没听清很正常，直接说 Sorry, I can't hear you. 就行。"
+        },
+        {
+          "id": "ess-04",
+          "q_en": "Would you like a bag?",
+          "q_zh": "你要袋子吗？",
+          "tip": "你不需要袋子：礼貌地说不用了，谢谢。",
+          "hints": ["Yes, please.", "No, thank you."],
+          "keys": ["bag 袋子", "No, thank you. 不用了，谢谢"],
+          "answers": [
+            { "en": "No, thank you.", "zh": "不用了，谢谢。" },
+            { "en": "No, thank you. I'm fine.", "zh": "不用了，谢谢，我这样就行。" }
+          ],
+          "answers_tip": "想要就说 Yes, please. 不要就 No, thank you. 两句都带上 please 或 thank you 才礼貌。"
+        },
+        {
+          "id": "ess-05",
+          "q_en": "Hi, are you ready to order?",
+          "q_zh": "你好，可以点餐了吗？",
+          "tip": "你还没想好，想问有没有中文菜单。",
+          "hints": ["Just a moment, please.", "Do you have a menu in Chinese?"],
+          "keys": ["menu 菜单", "in Chinese 中文的", "ready 准备好"],
+          "answers": [
+            { "en": "Just a moment, please. Do you have a menu in Chinese?", "zh": "请稍等。有中文菜单吗？" },
+            { "en": "Not yet. Do you have a menu in Chinese?", "zh": "还没好。有中文菜单吗？" }
+          ],
+          "answers_tip": "没想好就说 Not yet. 或 Just a moment, please."
+        },
+        {
+          "id": "ess-06",
+          "q_en": "Would you like me to take a photo of you?",
+          "q_zh": "要我帮你拍张照吗？",
+          "tip": "太好了，热情地道谢。",
+          "hints": ["Yes, please.", "Thank you so much!"],
+          "keys": ["photo 照片", "take a photo 拍照", "kind 好心的"],
+          "answers": [
+            { "en": "Yes, please. Thank you so much!", "zh": "好的，太感谢你了！" },
+            { "en": "Yes, please. That's very kind of you. Thank you!", "zh": "好的，你真好，谢谢你！" }
+          ],
+          "answers_tip": "别人主动帮忙，说一句 That's very kind of you. 很暖心。"
+        },
+        {
+          "id": "ess-07",
+          "q_en": "That's twenty-five dollars. Cash or card?",
+          "q_zh": "一共 25 美元。付现金还是刷卡？",
+          "tip": "你想刷卡付款。",
+          "hints": ["Can I pay by card?", "I'd like to pay by card."],
+          "keys": ["by card 刷卡", "in cash 用现金", "pay 付钱"],
+          "answers": [
+            { "en": "Can I pay by card?", "zh": "可以刷卡吗？" },
+            { "en": "By card, please.", "zh": "刷卡，谢谢。" }
+          ],
+          "answers_tip": "问能不能刷卡说 Can I pay by card? 用现金就说 In cash, please."
+        },
+        {
+          "id": "ess-08",
+          "q_en": "It's fifty dollars.",
+          "q_zh": "这个 50 美元。",
+          "tip": "你觉得太贵，想问问能不能便宜一点。",
+          "hints": ["That's too expensive.", "Can you give me a discount?"],
+          "keys": ["expensive 贵的", "discount 折扣", "too 太"],
+          "answers": [
+            { "en": "That's too expensive. Can you give me a discount?", "zh": "太贵了，能便宜一点吗？" },
+            { "en": "Fifty dollars? That's too expensive.", "zh": "50 美元？太贵了。" }
+          ],
+          "answers_tip": "市场、小店可以讲价；商场、超市一般不讲价。"
+        },
+        {
+          "id": "ess-09",
+          "q_en": "Here is your receipt. Anything else?",
+          "q_zh": "这是您的小票，还需要别的吗？",
+          "tip": "不用了，你想问最近的取款机在哪里。",
+          "hints": ["No, thank you.", "Where is the ATM?"],
+          "keys": ["receipt 小票", "ATM 自动取款机", "nearby 附近"],
+          "answers": [
+            { "en": "No, thank you. Where is the ATM?", "zh": "不用了，谢谢。自动取款机在哪里？" },
+            { "en": "No, that's all. Is there an ATM nearby?", "zh": "不用了，就这些。附近有取款机吗？" }
+          ],
+          "answers_tip": "ATM 读字母 A-T-M 就行；现在的取款机大多可以直接选中文。"
+        },
+        {
+          "id": "ess-10",
+          "q_en": "Are you lost?",
+          "q_zh": "你迷路了吗？",
+          "tip": "你在找博物馆：想问怎么走、离这儿远不远。",
+          "hints": ["How do I get to ...?", "Is it far from here?"],
+          "keys": ["museum 博物馆", "far 远的", "get to 到达"],
+          "answers": [
+            { "en": "Yes. How do I get to the museum? Is it far from here?", "zh": "是的，去博物馆怎么走？离这儿远吗？" },
+            { "en": "Yes, I'm looking for the museum. Is it far from here?", "zh": "是的，我在找博物馆。离这儿远吗？" }
+          ],
+          "answers_tip": "把 museum 换成你要去的地方：the station、the park 等。"
+        },
+        {
+          "id": "ess-11",
+          "q_en": "Do you need a taxi?",
+          "q_zh": "你需要出租车吗？",
+          "tip": "你想说：要，请问哪里能打到车？",
+          "hints": ["Yes, please. Where can I get a taxi?", "Where is the taxi stand?"],
+          "keys": ["taxi stand 出租车乘车点", "get a taxi 打到车"],
+          "answers": [
+            { "en": "Yes, please. Where can I get a taxi?", "zh": "要的，请问哪里能打到车？" },
+            { "en": "Yes. Where is the taxi stand?", "zh": "要的，出租车乘车点在哪里？" }
+          ],
+          "answers_tip": "机场、车站跟着 Taxi 的牌子走，就是 taxi stand。"
+        },
+        {
+          "id": "ess-12",
+          "q_en": "Where are you going?",
+          "q_zh": "你要去哪里？（出租车司机问你）",
+          "tip": "你要去这家酒店：请司机带你去，并问要多久。",
+          "hints": ["Please take me to ...", "How long does it take?"],
+          "keys": ["take me to 带我去", "hotel 酒店", "How long 多久"],
+          "answers": [
+            { "en": "Please take me to this hotel. How long does it take?", "zh": "请带我去这家酒店。要多久？" },
+            { "en": "I'm going to this hotel. Could you take me there?", "zh": "我去这家酒店，能送我去吗？" }
+          ],
+          "answers_tip": "把酒店卡片或手机导航递给司机看，最不容易出错。"
+        },
+        {
+          "id": "ess-13",
+          "q_en": "Are you OK? You don't look well.",
+          "q_zh": "你还好吗？你脸色不太好。",
+          "tip": "你不舒服，需要看医生。",
+          "hints": ["I don't feel well.", "I need a doctor."],
+          "keys": ["feel well 感觉舒服", "doctor 医生", "help 帮助"],
+          "answers": [
+            { "en": "No, I don't feel well. I need a doctor.", "zh": "不好，我不舒服，我需要看医生。" },
+            { "en": "I don't feel well. Could you help me get a doctor?", "zh": "我不舒服，能帮我找位医生吗？" }
+          ],
+          "answers_tip": "出门前记住：I need a doctor. 和 Please call an ambulance!（请叫救护车）"
+        },
+        {
+          "id": "ess-14",
+          "q_en": "What's wrong?",
+          "q_zh": "怎么了？哪里不舒服？",
+          "tip": "你发烧了，头也疼。",
+          "hints": ["I have a fever.", "I have a headache."],
+          "keys": ["fever 发烧", "headache 头疼", "have a ... 得了……"],
+          "answers": [
+            { "en": "I have a fever. I need a doctor.", "zh": "我发烧了，我需要看医生。" },
+            { "en": "I have a fever and a headache. I don't feel well.", "zh": "我发烧、头疼，不太舒服。" }
+          ],
+          "answers_tip": "头疼 headache，肚子疼 stomachache，牙疼 toothache：都是“……疼”。"
+        },
+        {
+          "id": "ess-15",
+          "q_en": "Did you lose something?",
+          "q_zh": "你丢东西了吗？",
+          "tip": "你的包丢了，想请对方帮忙。",
+          "hints": ["I lost my ...", "Could you help me?"],
+          "keys": ["lost 丢了", "bag 包", "passport 护照"],
+          "answers": [
+            { "en": "Yes, I lost my bag. Could you help me?", "zh": "是的，我的包丢了，你能帮帮我吗？" },
+            { "en": "Yes, I lost my bag. Please call the police.", "zh": "是的，我的包丢了，请叫警察。" }
+          ],
+          "answers_tip": "把 bag 换成 passport（护照）、phone（手机）也能用。"
+        }
+      ]
+    },
+    {
+      "id": "p-customs",
+      "group": "scenes",
+      "title": "入境海关",
+      "emoji": "🛂",
+      "note": "海关问的都很短，答数字、答地点就行，不用长句子。",
+      "questions": [
+        {
+          "id": "cus-01",
+          "q_en": "What's the purpose of your visit?",
+          "q_zh": "你来这里的目的是什么？",
+          "tip": "简单答“旅游”就行。",
+          "hints": ["I'm here for ...", "I'm here to ..."],
+          "keys": ["sightseeing 观光", "on vacation 度假", "on business 出差"],
+          "answers": [
+            { "en": "I'm here for sightseeing.", "zh": "我是来旅游的。" },
+            { "en": "I'm here on vacation.", "zh": "我是来度假的。" }
+          ],
+          "answers_tip": "商务出差说 on business，探亲说 to visit family。"
+        },
+        {
+          "id": "cus-02",
+          "q_en": "How long are you staying?",
+          "q_zh": "你打算待多久？",
+          "tip": "答天数就行，比如十天。",
+          "hints": ["I'm staying for ... days.", "For ... days."],
+          "keys": ["ten days 十天", "five days 五天", "for ... days 待……天"],
+          "answers": [
+            { "en": "I'm staying for ten days.", "zh": "我待十天。" },
+            { "en": "For ten days.", "zh": "十天。" }
+          ],
+          "answers_tip": "把 ten 换成你的天数：five、seven、fourteen。"
+        },
+        {
+          "id": "cus-03",
+          "q_en": "Where will you stay?",
+          "q_zh": "你住在哪里？",
+          "tip": "回答酒店名字，或者直接说“住在这家酒店”。",
+          "hints": ["I'm staying at ...", "At the ... Hotel."],
+          "keys": ["hotel 酒店", "staying at 住在", "this hotel 这家酒店"],
+          "answers": [
+            { "en": "I'm staying at this hotel.", "zh": "我住在这家酒店。" },
+            { "en": "I'm staying at the Hilton Hotel.", "zh": "我住在希尔顿酒店。" }
+          ],
+          "answers_tip": "把酒店名换成你订的那家；把预订确认单递过去更快。"
+        },
+        {
+          "id": "cus-04",
+          "q_en": "Are you traveling alone?",
+          "q_zh": "你是一个人旅行吗？",
+          "tip": "是一个人就说一个人；和家人一起就说和家人。",
+          "hints": ["Yes, I'm traveling alone.", "No, I'm traveling with ..."],
+          "keys": ["alone 独自", "with my wife 和妻子", "with my family 和家人"],
+          "answers": [
+            { "en": "Yes, I'm traveling alone.", "zh": "是的，我一个人旅行。" },
+            { "en": "No, I'm traveling with my wife.", "zh": "不是，我和妻子一起旅行。" }
+          ],
+          "answers_tip": "和丈夫说 with my husband，和朋友说 with my friends。"
+        },
+        {
+          "id": "cus-05",
+          "q_en": "Do you have anything to declare?",
+          "q_zh": "你有需要申报的物品吗？",
+          "tip": "没带违禁品、没超额现金，就说没有。",
+          "hints": ["No, I have nothing to declare.", "No, nothing."],
+          "keys": ["declare 申报", "nothing 没有什么", "anything 任何东西"],
+          "answers": [
+            { "en": "No, I have nothing to declare.", "zh": "没有，我没有要申报的东西。" },
+            { "en": "No, I don't.", "zh": "没有。" }
+          ],
+          "answers_tip": "带了肉制品、水果或大量现金要如实说：Yes, I have ..."
+        },
+        {
+          "id": "cus-06",
+          "q_en": "Do you have a return ticket?",
+          "q_zh": "你有回程机票吗？",
+          "tip": "有，把回程机票或预订截图递过去。",
+          "hints": ["Yes, here is my return ticket.", "Yes, I do."],
+          "keys": ["return ticket 回程机票", "here is 这是"],
+          "answers": [
+            { "en": "Yes, here is my return ticket.", "zh": "有，这是我的回程机票。" },
+            { "en": "Yes, I have a return ticket. Here it is.", "zh": "有的，我有回程机票，在这里。" }
+          ],
+          "answers_tip": "回程机票是 return ticket，打印出来或截图都行。"
+        }
+      ]
+    },
+    {
+      "id": "p-hotel",
+      "group": "scenes",
+      "title": "酒店入住",
+      "emoji": "🏨",
+      "note": "前台会问预订名字、住几晚、要不要早餐，答短句就行。",
+      "questions": [
+        {
+          "id": "hot-01",
+          "q_en": "Good evening. Do you have a reservation?",
+          "q_zh": "晚上好，请问有预订吗？",
+          "tip": "有，报上你的名字。",
+          "hints": ["Yes, I have a reservation.", "My name is ..."],
+          "keys": ["reservation 预订", "booked 订了", "my name 我的名字"],
+          "answers": [
+            { "en": "Yes, I have a reservation. My name is Li Ming.", "zh": "有，我预订了，我叫李明。" },
+            { "en": "Yes, I booked a room online.", "zh": "有，我在网上订了房。" }
+          ],
+          "answers_tip": "名字用拼音；把订房 App 的订单页打开给前台看最省事。"
+        },
+        {
+          "id": "hot-02",
+          "q_en": "May I see your passport, please?",
+          "q_zh": "可以看一下你的护照吗？",
+          "tip": "把护照递过去。",
+          "hints": ["Sure. Here you are.", "Here is my passport."],
+          "keys": ["passport 护照", "here you are 给你", "sure 当然"],
+          "answers": [
+            { "en": "Sure. Here you are.", "zh": "当然，给你。" },
+            { "en": "Here is my passport.", "zh": "这是我的护照。" }
+          ],
+          "answers_tip": "递东西时多说一句 Here you are. 很自然。"
+        },
+        {
+          "id": "hot-03",
+          "q_en": "How many nights are you staying?",
+          "q_zh": "你住几晚？",
+          "tip": "比如住三晚。",
+          "hints": ["For ... nights.", "I'm staying for ... nights."],
+          "keys": ["three nights 三晚", "two nights 两晚", "nights 晚上（复数）"],
+          "answers": [
+            { "en": "For three nights.", "zh": "住三晚。" },
+            { "en": "I'm staying for three nights.", "zh": "我住三晚。" }
+          ],
+          "answers_tip": "两晚 two nights，五晚 five nights。"
+        },
+        {
+          "id": "hot-04",
+          "q_en": "Would you like one bed or two?",
+          "q_zh": "你要一张床还是两张床？",
+          "tip": "一张大床，或者两张单人床。",
+          "hints": ["One bed, please.", "Two beds, please."],
+          "keys": ["one bed 一张床", "two beds 两张床", "king bed 大床"],
+          "answers": [
+            { "en": "One bed, please.", "zh": "一张床，谢谢。" },
+            { "en": "Two beds, please.", "zh": "两张床，谢谢。" }
+          ],
+          "answers_tip": "大床房说 a king bed，双床说 two beds。"
+        },
+        {
+          "id": "hot-05",
+          "q_en": "Would you like to add breakfast?",
+          "q_zh": "需要加早餐吗？",
+          "tip": "要加，顺便问一下几点吃早餐。",
+          "hints": ["Yes, please. What time is breakfast?", "No, thank you."],
+          "keys": ["breakfast 早餐", "add 加", "what time 几点"],
+          "answers": [
+            { "en": "Yes, please. What time is breakfast?", "zh": "要的，谢谢。早餐几点？" },
+            { "en": "No, thank you.", "zh": "不用了，谢谢。" }
+          ],
+          "answers_tip": "如果房费已经含早餐，就问 Is breakfast included?（含早餐吗？）"
+        },
+        {
+          "id": "hot-06",
+          "q_en": "How would you like to pay?",
+          "q_zh": "你想怎么付款？",
+          "tip": "刷卡或者付现金。",
+          "hints": ["I'd like to pay by card.", "In cash, please."],
+          "keys": ["by card 刷卡", "in cash 用现金", "credit card 信用卡"],
+          "answers": [
+            { "en": "I'd like to pay by card.", "zh": "我想刷卡。" },
+            { "en": "In cash, please.", "zh": "付现金，谢谢。" }
+          ],
+          "answers_tip": "问能不能刷卡说 Can I pay by card?"
+        }
+      ]
+    },
+    {
+      "id": "p-restaurant",
+      "group": "scenes",
+      "title": "餐厅点餐",
+      "emoji": "🍽️",
+      "note": "入座、点菜、结账，服务员最常问的 6 句话。",
+      "questions": [
+        {
+          "id": "res-01",
+          "q_en": "Hi, how many people?",
+          "q_zh": "你好，几位？",
+          "tip": "两位。",
+          "hints": ["Two, please.", "A table for two, please."],
+          "keys": ["two 两位", "a table for two 两位的桌子", "people 人"],
+          "answers": [
+            { "en": "Two, please.", "zh": "两位，谢谢。" },
+            { "en": "A table for two, please.", "zh": "请给我们一张两位的桌子。" }
+          ],
+          "answers_tip": "先报人数最自然；一个人说 One, please."
+        },
+        {
+          "id": "res-02",
+          "q_en": "Are you ready to order?",
+          "q_zh": "可以点餐了吗？",
+          "tip": "还没想好，想先看看菜单。",
+          "hints": ["Not yet. Could we see the menu, please?", "Just a moment, please."],
+          "keys": ["menu 菜单", "not yet 还没", "order 点餐"],
+          "answers": [
+            { "en": "Not yet. Could we see the menu, please?", "zh": "还没好，能先看一下菜单吗？" },
+            { "en": "Just a moment, please. Could we see the menu?", "zh": "请稍等，能看一下菜单吗？" }
+          ],
+          "answers_tip": "想好了就指着菜说 I'd like this one, please."
+        },
+        {
+          "id": "res-03",
+          "q_en": "What would you like to drink?",
+          "q_zh": "你想喝点什么？",
+          "tip": "想喝水或咖啡，要不要冰都可以说。",
+          "hints": ["Could I have some ..., please?", "I'd like ..., please."],
+          "keys": ["water 水", "coffee 咖啡", "no ice 不要冰", "hot water 热水"],
+          "answers": [
+            { "en": "Could I have some water, please?", "zh": "能给我点水吗？" },
+            { "en": "I'd like a coffee, please.", "zh": "我要一杯咖啡。" }
+          ],
+          "answers_tip": "不要冰说 No ice, please. 想要热水说 hot water。"
+        },
+        {
+          "id": "res-04",
+          "q_en": "Anything else?",
+          "q_zh": "还要别的吗？",
+          "tip": "够了，就说这些，谢谢。",
+          "hints": ["That's all, thank you.", "No, thank you."],
+          "keys": ["That's all 就这些", "No, thank you. 不用了，谢谢"],
+          "answers": [
+            { "en": "That's all, thank you.", "zh": "就这些，谢谢。" },
+            { "en": "No, thank you.", "zh": "不用了，谢谢。" }
+          ],
+          "answers_tip": "也可以说 That's it, thanks."
+        },
+        {
+          "id": "res-05",
+          "q_en": "How is everything?",
+          "q_zh": "菜还合口味吗？",
+          "tip": "很好吃，谢谢。",
+          "hints": ["It's ..., thank you.", "Very good, thank you."],
+          "keys": ["great 很棒", "delicious 好吃", "very good 很好"],
+          "answers": [
+            { "en": "It's great, thank you.", "zh": "很好吃，谢谢。" },
+            { "en": "Very good, thank you.", "zh": "很好，谢谢。" }
+          ],
+          "answers_tip": "不合口味也别发火，可以礼貌说 It's OK. 再说问题。"
+        },
+        {
+          "id": "res-06",
+          "q_en": "All set? Here is your bill.",
+          "q_zh": "都吃好了吗？这是账单。",
+          "tip": "你想结账，并问能不能刷卡。",
+          "hints": ["Can I pay by card?", "Is service included?"],
+          "keys": ["bill 账单", "by card 刷卡", "service 服务费"],
+          "answers": [
+            { "en": "Can I pay by card?", "zh": "可以刷卡吗？" },
+            { "en": "Can I pay by card? Is service included?", "zh": "可以刷卡吗？含服务费吗？" }
+          ],
+          "answers_tip": "美国餐厅一般不含小费，中午 15%、晚上 18 到 20% 左右。"
+        }
+      ]
+    }
+  ]
+}

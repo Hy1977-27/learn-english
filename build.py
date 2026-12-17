@@ -6,20 +6,37 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 
 def main():
     data = json.load(open(os.path.join(BASE, "data.json"), encoding="utf-8"))
+    qa = json.load(open(os.path.join(BASE, "qa.json"), encoding="utf-8"))
     audio = {}
     missing = []
+    # 215 句卡片音频
     for s in data["scenes"]:
         for it in s["items"]:
             p = os.path.join(BASE, "audio", it["id"] + ".mp3")
             if not os.path.exists(p):
                 missing.append(it["id"]); continue
             audio[it["id"]] = base64.b64encode(open(p, "rb").read()).decode("ascii")
+    # 开口练：提问 + 参考答法音频
+    for pack in qa["packs"]:
+        for q in pack["questions"]:
+            p = os.path.join(BASE, "audio", "Q-" + q["id"] + ".mp3")
+            if not os.path.exists(p):
+                missing.append("Q_" + q["id"]); continue
+            audio["Q_" + q["id"]] = base64.b64encode(open(p, "rb").read()).decode("ascii")
+            for i, _a in enumerate(q["answers"]):
+                p = os.path.join(BASE, "audio", "A-%s-%d.mp3" % (q["id"], i))
+                if not os.path.exists(p):
+                    missing.append("A_%s_%d" % (q["id"], i)); continue
+                audio["A_%s_%d" % (q["id"], i)] = base64.b64encode(open(p, "rb").read()).decode("ascii")
     if missing:
         print("缺少音频:", missing); sys.exit(1)
 
     tpl = open(os.path.join(BASE, "app_template.html"), encoding="utf-8").read()
+    qa_code = open(os.path.join(BASE, "qa_part.js"), encoding="utf-8").read()
     html = tpl.replace("/*__DATA__*/", json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+    html = html.replace("/*__QA_DATA__*/", json.dumps(qa, ensure_ascii=False, separators=(",", ":")))
     html = html.replace("/*__AUDIO__*/", json.dumps(audio, separators=(",", ":")))
+    html = html.replace("/*__QA_CODE__*/", qa_code)
     out = os.path.join(BASE, "index.html")
     open(out, "w", encoding="utf-8").write(html)
     ver = hashlib.sha256(html.encode("utf-8")).hexdigest()[:10]
@@ -27,7 +44,7 @@ def main():
     manifest = {
         "name": "旅行英语 · 开口就能用",
         "short_name": "旅行英语",
-        "description": "215 句旅行英语，每天 15 分钟：听发音、开口说、按 1/3/7/15 天自动复习。",
+        "description": "215 句旅行英语 + 33 道情景问答（开口练，AI 帮你改语法、给更自然的说法）。",
         "start_url": "./index.html",
         "scope": "./",
         "display": "standalone",
@@ -72,7 +89,8 @@ self.addEventListener('fetch', function (e) {
     open(os.path.join(BASE, "sw.js"), "w", encoding="utf-8").write(sw)
 
     items = sum(len(s["items"]) for s in data["scenes"])
-    print("index.html %.2f MB, items %d, audio %d, cache %s" % (len(html.encode("utf-8")) / 1048576.0, items, len(audio), ver))
+    qa_items = sum(len(p["questions"]) for p in qa["packs"])
+    print("index.html %.2f MB, cards %d, qa %d, audio %d, cache %s" % (len(html.encode("utf-8")) / 1048576.0, items, qa_items, len(audio), ver))
 
 if __name__ == "__main__":
     main()

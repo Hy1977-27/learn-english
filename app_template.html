@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>旅行英语 · 每天 15 分钟</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="旅行英语">
+<meta name="theme-color" content="#FAF4EA">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<style>
+:root{
+  --bg:#FAF4EA; --ink:#20302A; --ink2:#5F6F66; --ink3:#8E9A92;
+  --card:#FFFFFF; --line:#EBE1D1; --soft:#FBF8F1;
+  --green:#277355; --green-d:#1B5541; --green-l:#E6F1EA; --green-s:#CFE3D6;
+  --amber:#C0731F; --amber-l:#FBF0DF; --amber-s:#ECD6B3; --amber-t:#FBF5EA;
+  --red:#B54A36; --red-l:#F9E9E4; --red-s:#E9CBC3;
+  --radius:24px;
+  --shadow:0 2px 10px rgba(38,55,45,.05), 0 12px 30px rgba(38,55,45,.06);
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button{font-family:inherit;touch-action:manipulation;cursor:pointer}
+#app{max-width:520px;margin:0 auto;padding:0 18px calc(26px + env(safe-area-inset-bottom))}
+#toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:#26352E;color:#fff;padding:12px 18px;border-radius:14px;font-size:16px;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;max-width:86%;text-align:center;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- home ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(16px + env(safe-area-inset-top)) 4px 16px}
+.brand{font-size:26px;font-weight:800;letter-spacing:.5px;line-height:1.2}
+.brand-sub{font-size:14px;color:var(--ink2);margin-top:3px}
+.streak{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:15px;font-weight:600;color:var(--ink2);box-shadow:0 2px 8px rgba(38,55,45,.05);white-space:nowrap}
+.streak b{color:var(--ink);font-size:17px}
+
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:22px 20px 20px;color:#F7F1E4;background:linear-gradient(150deg,#2E8160 0%,#1E5B43 100%);box-shadow:0 14px 30px rgba(27,85,65,.25)}
+.hero::after{content:"";position:absolute;right:-70px;top:-80px;width:230px;height:230px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+.hero::before{content:"";position:absolute;left:-50px;bottom:-90px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero-date{font-size:14px;opacity:.8;letter-spacing:.5px}
+.hero-title{font-size:27px;font-weight:800;line-height:1.28;margin:6px 0 14px;letter-spacing:.3px}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.hero-chips span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;font-size:15px;font-weight:600}
+.hero-chips span.time{background:transparent;border-color:transparent;opacity:.78;font-weight:500;padding:6px 2px}
+.hero-done-line{font-size:16px;opacity:.9;margin:0 0 16px;line-height:1.6}
+.hero-progress{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:13px;opacity:.9}
+.hp-bar{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+.hp-bar i{display:block;height:100%;border-radius:99px;background:#F5D9A8}
+.hp-text{white-space:nowrap;letter-spacing:.3px}
+
+.btn{border:none;font-weight:800;display:flex;align-items:center;justify-content:center;transition:transform .06s,box-shadow .06s,background .15s}
+.btn:active{transform:translateY(3px)}
+.btn.primary{background:var(--green);color:#fff;border-radius:18px;box-shadow:0 4px 0 var(--green-d)}
+.btn.primary:active{box-shadow:0 1px 0 var(--green-d)}
+.btn.hero-btn{width:100%;height:58px;font-size:20px;border-radius:18px;background:#FBF3E2;color:var(--green-d);box-shadow:0 4px 0 #D6C29A;letter-spacing:.5px}
+.btn.hero-btn:active{box-shadow:0 1px 0 #D6C29A}
+.btn.big{width:100%;height:60px;font-size:20px;border-radius:18px;letter-spacing:.5px}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:16px;box-shadow:none;font-weight:700}
+.btn.ghost:active{background:var(--soft)}
+.btn.danger{background:var(--red);color:#fff;border-radius:16px;box-shadow:0 3px 0 #8E3A2B}
+.btn.danger:active{box-shadow:0 1px 0 #8E3A2B}
+
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:26px 4px 12px}
+.sec-title{font-size:20px;font-weight:800;letter-spacing:.3px}
+.sec-desc{font-size:14px;color:var(--ink2);margin-top:3px;line-height:1.45}
+.list-card{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:13px;width:100%;background:none;border:none;padding:13px 14px;text-align:left;color:var(--ink)}
+.row+.row{border-top:1px solid #F1EADD}
+.row:active{background:var(--soft)}
+.emoji{flex:none;width:44px;height:44px;border-radius:14px;background:var(--green-l);display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1}
+.row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.row-title{font-size:18px;font-weight:700;letter-spacing:.2px}
+.row-sub{font-size:13.5px;color:var(--ink2)}
+.row-right{flex:none;display:flex;align-items:center;gap:6px}
+.chev{font-size:24px;color:#C3B9A6;line-height:1;font-weight:400;margin-top:-2px}
+.check{width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.pill-due{font-size:13px;font-weight:700;color:var(--amber);background:var(--amber-l);border-radius:999px;padding:4px 10px;white-space:nowrap}
+
+.foot{margin-top:26px;text-align:center;color:var(--ink2);font-size:14.5px}
+.foot-btn{background:none;border:none;color:var(--green-d);font-size:14.5px;font-weight:700;padding:6px 8px}
+.dot-sep{margin:0 2px;color:#C3B9A6}
+.foot-note{font-size:12.5px;color:var(--ink3);margin-top:4px}
+
+/* ---------- sub views ---------- */
+.sub-top{display:flex;align-items:center;gap:8px;min-height:52px;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:6px}
+.back-btn{background:none;border:none;color:var(--green-d);font-size:17px;font-weight:700;padding:8px 10px 8px 0;display:flex;align-items:center;gap:2px}
+.sub-title{font-size:17px;font-weight:700;margin-left:4px}
+
+.scene-head{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px 18px;box-shadow:var(--shadow)}
+.scene-emoji{width:52px;height:52px;border-radius:16px;background:var(--green-l);display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:10px}
+.scene-title{font-size:24px;font-weight:800;margin:0 0 8px;letter-spacing:.3px;line-height:1.3}
+.scene-note{font-size:16px;color:var(--ink2);line-height:1.65}
+.mini-prog{display:flex;align-items:center;gap:10px;margin:16px 0 4px;font-size:13.5px;color:var(--ink2)}
+.mp-bar{flex:1;height:6px;border-radius:99px;background:#EFE7D9;overflow:hidden}
+.mp-bar i{display:block;height:100%;border-radius:99px;background:var(--green)}
+.scene-head .btn.big{margin-top:14px;height:56px;font-size:19px}
+
+.li-card{margin-top:14px}
+.li{display:flex;align-items:center;gap:8px;padding:0 8px 0 0}
+.li+.li{border-top:1px solid #F1EADD}
+.li-main{flex:1;min-width:0;display:flex;align-items:center;gap:11px;background:none;border:none;text-align:left;padding:13px 4px 13px 14px;color:var(--ink)}
+.li-main:active{background:var(--soft)}
+.li-no{flex:none;font-size:13px;font-weight:700;color:#B6AB97;width:20px}
+.li-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.row-zh{font-size:17px;font-weight:700;line-height:1.4}
+.row-en{font-size:14px;color:var(--ink2);line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.li-right{flex:none;display:flex;align-items:center;gap:4px}
+.st{font-size:12px;font-weight:700;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.st-new{color:var(--ink3);background:#F3EEE4}
+.st-ok{color:var(--green-d);background:var(--green-l)}
+.st-due{color:var(--amber);background:var(--amber-l)}
+.li-play{flex:none;width:44px;height:44px;border-radius:50%;border:none;background:var(--soft);font-size:19px;display:flex;align-items:center;justify-content:center}
+.li-play:active{background:var(--green-l)}
+.hint-line{text-align:center;font-size:13.5px;color:var(--ink3);margin-top:12px}
+
+.item-card{margin-top:6px}
+.item-status{text-align:center;font-size:14.5px;color:var(--ink2);margin-top:14px}
+
+/* ---------- session ---------- */
+.session{min-height:100dvh;display:flex;flex-direction:column;padding-top:calc(4px + env(safe-area-inset-top))}
+.s-top{display:flex;align-items:center;justify-content:space-between;height:46px}
+.s-exit,.s-silent{background:none;border:none;font-size:16px;color:var(--ink2);padding:8px 2px;font-weight:600}
+.s-phase{font-size:16px;font-weight:800;color:var(--ink);letter-spacing:.3px}
+.s-bar{height:8px;border-radius:99px;background:#ECE3D3;overflow:hidden;margin:6px 0 6px}
+.s-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3E9A74,#277355);transition:width .28s ease}
+.s-body{flex:1;display:flex;flex-direction:column;padding-top:8px}
+.s-foot{padding:14px 0 calc(12px + env(safe-area-inset-bottom))}
+.s-hint{text-align:center;font-size:14px;color:var(--ink3);margin-top:14px}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:26px;padding:22px 20px;box-shadow:var(--shadow)}
+.scene-tag{display:inline-flex;align-items:center;gap:6px;background:var(--green-l);color:var(--green-d);font-size:14px;font-weight:700;padding:6px 12px;border-radius:999px;margin-bottom:16px;line-height:1.3}
+.en{font-size:clamp(25px,7.4vw,31px);font-weight:800;line-height:1.32;letter-spacing:.1px;color:var(--ink);overflow-wrap:break-word}
+.audio-row{display:flex;gap:10px;margin:16px 0 18px}
+.audio-btn{flex:1;height:52px;border-radius:15px;border:1.5px solid var(--line);background:#FBF8F1;font-size:17px;font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px}
+.audio-btn:active{background:var(--green-l);border-color:var(--green)}
+.zh{font-size:20px;font-weight:650;color:var(--ink);line-height:1.5;padding-top:16px;border-top:1px dashed var(--line)}
+.tip{margin-top:14px;background:var(--amber-t);border-radius:14px;padding:12px 14px;font-size:16px;color:#5C5142;line-height:1.6}
+.tip-k{display:inline-block;font-size:12.5px;font-weight:800;color:#A9681F;background:#F5E2C2;border-radius:6px;padding:1px 7px;margin-right:7px;vertical-align:1px;letter-spacing:.5px;white-space:nowrap}
+
+.recall-card{display:flex;flex-direction:column;justify-content:center;min-height:280px;padding:30px 22px 28px;text-align:center}
+.recall-card .scene-tag{align-self:center}
+.recall-card .prompt{font-size:15px;color:var(--ink2);font-weight:600;letter-spacing:1.5px;margin:6px 0 14px}
+.recall-card .zh-big{font-size:clamp(25px,7.2vw,30px);font-weight:800;line-height:1.45;letter-spacing:.3px}
+.recall-card .recall-hint{margin-top:20px;font-size:15px;color:var(--ink3)}
+.recall-card.revealed{text-align:left;justify-content:flex-start;min-height:0;padding:22px 20px}
+.recall-card.revealed .scene-tag{align-self:flex-start}
+.zh-reveal{font-size:18px;font-weight:650;color:var(--ink2);line-height:1.5}
+.recall-card.revealed .en{margin-top:8px;font-size:clamp(23px,6.8vw,28px)}
+.recall-card.revealed .audio-row{margin:14px 0 4px}
+.recall-card.revealed .tip{margin-top:14px}
+
+.grade-label{text-align:center;font-size:15px;color:var(--ink2);font-weight:600;margin:14px 0 10px}
+.grade-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grade{border:none;border-radius:16px;padding:12px 4px 11px;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:70px;transition:transform .06s,box-shadow .06s}
+.grade b{font-size:18px;font-weight:800;letter-spacing:.2px}
+.grade span{font-size:12.5px;opacity:.8;white-space:nowrap}
+.grade:active{transform:translateY(3px)}
+.g0{background:var(--red-l);color:var(--red);box-shadow:0 4px 0 var(--red-s)}
+.g0:active{box-shadow:0 1px 0 var(--red-s)}
+.g1{background:var(--amber-l);color:var(--amber);box-shadow:0 4px 0 var(--amber-s)}
+.g1:active{box-shadow:0 1px 0 var(--amber-s)}
+.g2{background:var(--green-l);color:var(--green-d);box-shadow:0 4px 0 var(--green-s)}
+.g2:active{box-shadow:0 1px 0 var(--green-s)}
+
+/* ---------- done ---------- */
+.done-wrap{padding-top:calc(48px + env(safe-area-inset-top));text-align:center}
+.done-emoji{font-size:68px;line-height:1;margin-bottom:14px}
+.done-title{font-size:30px;font-weight:800;margin:0 0 8px;letter-spacing:.5px}
+.done-sub{font-size:17px;color:var(--ink2);margin-bottom:22px}
+.done-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 6px 13px;box-shadow:var(--shadow)}
+.tile b{display:block;font-size:28px;font-weight:800;color:var(--green-d);line-height:1.2}
+.tile span{font-size:13.5px;color:var(--ink2)}
+.done-note{background:var(--amber-l);color:#7A551F;border-radius:16px;padding:12px 16px;font-size:15.5px;line-height:1.55;margin-bottom:12px}
+.done-note.good{background:var(--green-l);color:var(--green-d)}
+.done-next{font-size:16px;color:var(--ink2);margin-bottom:12px;font-weight:600}
+.done-wrap .btn.big{margin-top:14px}
+
+/* ---------- settings ---------- */
+.set-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px 18px 16px;margin-top:14px;box-shadow:var(--shadow)}
+.set-title{font-size:18px;font-weight:800;margin-bottom:12px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.seg-btn{height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);font-size:16.5px;font-weight:700;color:var(--ink2)}
+.seg-btn.on{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 3px 0 var(--green-d)}
+.set-note{font-size:14px;color:var(--ink2);margin-top:10px;line-height:1.6}
+.set-card .audio-row{margin:0}
+.set-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.set-stats b{display:block;font-size:26px;font-weight:800;color:var(--green-d);line-height:1.25}
+.set-stats span{font-size:13px;color:var(--ink2)}
+.btn.wide{width:100%;height:52px;font-size:17px}
+.confirm-box{font-size:15.5px;color:#7D3A2C;line-height:1.6}
+.confirm-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.confirm-btns .btn{height:50px;font-size:16.5px}
+.about{text-align:center;font-size:13px;color:var(--ink3);line-height:1.8;margin-top:22px}
+
+.done-note{text-wrap:balance}
+@media (max-height: 650px){
+  .session .card{padding:16px 16px}
+  .session .scene-tag{margin-bottom:10px}
+  .session .en{font-size:23px;line-height:1.3}
+  .session .audio-row{margin:10px 0 12px}
+  .session .audio-btn{height:46px}
+  .session .zh{padding-top:11px;font-size:18px}
+  .session .tip{margin-top:10px;padding:9px 11px;font-size:14.5px;line-height:1.55}
+  .session .s-hint{margin-top:8px;font-size:13px}
+  .session .btn.big{height:54px;font-size:19px}
+  .recall-card{min-height:220px;padding:20px 18px}
+  .grade-label{margin:8px 0 8px}
+  .grade{min-height:62px;padding:9px 4px 8px}
+  .recall-card.revealed .en{font-size:22px}
+  .recall-card.revealed .audio-row{margin:10px 0 0}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status"></div>
+<script>
+(function(){
+'use strict';
+var DATA = /*__DATA__*/;
+var AUDIO = /*__AUDIO__*/;
+
+var SCENES = DATA.scenes, GROUPS = DATA.groups;
+var ITEM = {}, SCENE_BY_ID = {};
+SCENES.forEach(function(s){
+  SCENE_BY_ID[s.id] = s;
+  s.items.forEach(function(it){
+    var copy = {}; for (var k in it) copy[k] = it[k];
+    copy.scene = s.id; ITEM[it.id] = copy;
+  });
+});
+var TOTAL = Object.keys(ITEM).length;
+var STORE = 'travel-english-v1';
+var INTERVALS = [1, 3, 7, 15, 30, 60, 120];
+var DEFAULT = { v:1, prog:{}, stats:{ streak:0, last:null, days:{} }, settings:{ dailyNew:10 } };
+
+function freshDefault(){ return JSON.parse(JSON.stringify(DEFAULT)); }
+function load(){
+  try{
+    var r = JSON.parse(localStorage.getItem(STORE));
+    if (r && r.v === 1) {
+      var base = freshDefault();
+      base.prog = r.prog || {};
+      base.stats = Object.assign(base.stats, r.stats || {});
+      base.stats.days = (r.stats && r.stats.days) || {};
+      base.settings = Object.assign(base.settings, r.settings || {});
+      return base;
+    }
+  }catch(e){}
+  return freshDefault();
+}
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){} }
+
+var state = load();
+var view = { name:'home' };
+var session = null;
+var ui = { confirmReset:false };
+var toastTimer = null;
+
+/* ---------- date ---------- */
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function dstr(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function today(){ return dstr(new Date()); }
+function addDays(s, n){ var p = s.split('-').map(Number); return dstr(new Date(p[0], p[1]-1, p[2]+n)); }
+function prettyDate(){ var d = new Date(); return (d.getMonth()+1) + '月' + d.getDate() + '日 星期' + '日一二三四五六'[d.getDay()]; }
+function fmtDate(s){ var p = s.split('-').map(Number); return p[1] + '月' + p[2] + '日'; }
+
+/* ---------- progress ---------- */
+function allDue(){
+  var t = today(), out = [];
+  for (var id in state.prog) { if (state.prog[id].due <= t) out.push(id); }
+  out.sort(function(a,b){
+    var d = state.prog[a].due.localeCompare(state.prog[b].due);
+    if (d) return d;
+    return (state.prog[b].wrong||0) - (state.prog[a].wrong||0);
+  });
+  return out;
+}
+function unseenItems(){
+  var out = [];
+  SCENES.forEach(function(s){ s.items.forEach(function(it){ if (!state.prog[it.id]) out.push(it.id); }); });
+  return out;
+}
+function dayRec(){
+  var t = today();
+  if (!state.stats.days[t]) state.stats.days[t] = { n:0, r:0 };
+  return state.stats.days[t];
+}
+function dayNew(){ var r = state.stats.days[today()]; return (r && r.n) || 0; }
+function dayRev(){ var r = state.stats.days[today()]; return (r && r.r) || 0; }
+function touchStreak(){
+  var t = today();
+  if (state.stats.last === t) return;
+  var y = addDays(t, -1);
+  state.stats.streak = (state.stats.last === y) ? ((state.stats.streak||0) + 1) : 1;
+  state.stats.last = t;
+}
+function shownStreak(){
+  var t = today(), y = addDays(t, -1);
+  if (state.stats.last === t || state.stats.last === y) return state.stats.streak || 0;
+  return 0;
+}
+function learnedCount(){ return Object.keys(state.prog).length; }
+function shuffle(arr){ var a = arr.slice(); for (var i = a.length-1; i > 0; i--) { var j = Math.floor(Math.random()*(i+1)); var tmp = a[i]; a[i] = a[j]; a[j] = tmp; } return a; }
+
+/* ---------- audio ---------- */
+var audioEl = null, currentAudioId = null, wantRate = 1, urlCache = {};
+function getAudioEl(){
+  if (!audioEl) {
+    audioEl = new Audio();
+    audioEl.preload = 'auto';
+    audioEl.addEventListener('loadedmetadata', function(){
+      try { audioEl.preservesPitch = true; audioEl.mozPreservesPitch = true; audioEl.webkitPreservesPitch = true; } catch(e){}
+      try { audioEl.playbackRate = wantRate; } catch(e){}
+    });
+  }
+  return audioEl;
+}
+function audioUrl(id){
+  if (urlCache[id]) return urlCache[id];
+  var b64 = AUDIO[id];
+  if (!b64) return null;
+  try {
+    var bin = atob(b64), len = bin.length, bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    var blob = new Blob([bytes], { type:'audio/mpeg' });
+    urlCache[id] = URL.createObjectURL(blob);
+    return urlCache[id];
+  } catch(e){ return null; }
+}
+function fallbackSpeak(id, slow){
+  try {
+    if (!window.speechSynthesis) return;
+    var u = new SpeechSynthesisUtterance(ITEM[id].en);
+    u.lang = 'en-US'; u.rate = slow ? 0.68 : 0.92;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  } catch(e){}
+}
+function playAudio(id, slow){
+  var el = getAudioEl();
+  var url = audioUrl(id);
+  wantRate = slow ? 0.72 : 1;
+  if (!url) { fallbackSpeak(id, slow); return; }
+  try {
+    if (currentAudioId !== id) {
+      currentAudioId = id;
+      el.src = url;
+      el.load();
+    } else {
+      try { el.pause(); } catch(e){}
+    }
+    try { el.currentTime = 0; } catch(e){}
+    try { el.defaultPlaybackRate = wantRate; el.playbackRate = wantRate; } catch(e){}
+    var p = el.play();
+    if (p && p.catch) {
+      p.catch(function(err){
+        if (err && err.name === 'AbortError') return;
+        fallbackSpeak(id, slow);
+      });
+    }
+  } catch(e){ fallbackSpeak(id, slow); }
+}
+
+/* ---------- toast ---------- */
+function toast(msg){
+  var el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+}
+
+/* ---------- session logic ---------- */
+function buildSession(kind, sceneId){
+  var t = today(), goal = state.settings.dailyNew;
+  var newItems = [], reviewItems = [], finalKind = kind;
+  if (kind === 'daily' || kind === 'extra') {
+    var unseen = unseenItems();
+    var n = (kind === 'daily') ? Math.max(0, goal - dayNew()) : 10;
+    newItems = unseen.slice(0, Math.min(n, unseen.length));
+    reviewItems = allDue();
+    if (kind === 'extra' && newItems.length === 0 && reviewItems.length === 0) {
+      var learnedIds = Object.keys(state.prog);
+      reviewItems = shuffle(learnedIds).slice(0, 10);
+      finalKind = 'free';
+    }
+  } else if (kind === 'scene') {
+    var s = SCENE_BY_ID[sceneId];
+    var sUnseen = s.items.filter(function(it){ return !state.prog[it.id]; }).map(function(it){ return it.id; });
+    var sDue = allDue().filter(function(id){ return ITEM[id].scene === sceneId; });
+    newItems = sUnseen.slice(0, Math.min(goal, sUnseen.length));
+    reviewItems = sDue;
+    if (newItems.length === 0 && reviewItems.length === 0) {
+      reviewItems = shuffle(s.items.map(function(it){ return it.id; }));
+      finalKind = 'free';
+    }
+  }
+  var cards = [];
+  newItems.forEach(function(id, k){ cards.push({ id:id, mode:'learn', phase:'learn', segIndex:k, segTotal:newItems.length }); });
+  newItems.forEach(function(id, k){ cards.push({ id:id, mode:'recall', phase:'quiz', segIndex:k, segTotal:newItems.length }); });
+  reviewItems.forEach(function(id, k){ cards.push({ id:id, mode:'recall', phase:'review', segIndex:k, segTotal:reviewItems.length }); });
+  if (!cards.length) return null;
+  return { kind:finalKind, sceneId:sceneId || null, cards:cards, i:0, revealed:false, newGraded:0, revGraded:0, forgotIds:{}, back:{ name:'home' } };
+}
+function startSession(kind, sceneId, prevView){
+  var s = buildSession(kind, sceneId);
+  if (!s) { toast('今天没有要学的啦，休息一下吧'); return; }
+  s.back = prevView || { name:'home' };
+  session = s;
+  view = { name:'session' };
+  render();
+  var c = session.cards[0];
+  if (c.mode === 'learn') playAudio(c.id, false);
+}
+function advanceLearn(){
+  if (!session) return;
+  session.i++;
+  if (session.i >= session.cards.length) { finishSession(); return; }
+  render();
+  var c = session.cards[session.i];
+  if (c.mode === 'learn') playAudio(c.id, false);
+}
+function gradeCurrent(g){
+  if (!session) return;
+  var c = session.cards[session.i];
+  var t = today(), rec = dayRec();
+  touchStreak();
+  var p = state.prog[c.id];
+  if (!p) { p = state.prog[c.id] = { step:0, due:addDays(t, 1), learned:t, last:t, reps:0, wrong:0 }; }
+  p.last = t;
+  p.reps = (p.reps || 0) + 1;
+  var maxStep = INTERVALS.length - 1;
+  if (c.requeued) {
+    // 当次再练的句子：不管记没记住，都只排到明天
+    if (g === 0) p.wrong = (p.wrong || 0) + 1;
+    p.step = 0;
+    p.due = addDays(t, INTERVALS[0]);
+    if (c.phase === 'quiz') {
+      if (!c.counted) { p.learned = t; rec.n = (rec.n || 0) + 1; c.counted = true; session.newGraded++; }
+    } else if (!c.counted) {
+      c.counted = true;
+      rec.r = (rec.r || 0) + 1;
+      session.revGraded++;
+    }
+  } else if (c.phase === 'quiz') {
+    if (g === 2) { p.step = 1; p.due = addDays(t, INTERVALS[1]); }
+    else if (g === 1) { p.step = 0; p.due = addDays(t, INTERVALS[0]); }
+    else { p.step = 0; p.due = addDays(t, INTERVALS[0]); p.wrong = (p.wrong || 0) + 1; }
+    if (!c.counted) { p.learned = t; rec.n = (rec.n || 0) + 1; c.counted = true; session.newGraded++; }
+  } else {
+    if (g === 2) { p.step = Math.min((p.step || 0) + 1, maxStep); p.due = addDays(t, INTERVALS[p.step]); }
+    else if (g === 1) { p.due = addDays(t, INTERVALS[0]); }
+    else { p.step = 0; p.due = addDays(t, INTERVALS[0]); p.wrong = (p.wrong || 0) + 1; }
+    if (!c.counted) { c.counted = true; rec.r = (rec.r || 0) + 1; session.revGraded++; }
+  }
+  if (g === 0) {
+    session.forgotIds[c.id] = true;
+    if (!c.requeued) {
+      var copy = {};
+      for (var k in c) copy[k] = c[k];
+      copy.requeued = true; copy.counted = true;
+      session.cards.push(copy);
+    }
+  }
+  save();
+  session.i++;
+  session.revealed = false;
+  if (session.i >= session.cards.length) { finishSession(); return; }
+  render();
+  var nxt = session.cards[session.i];
+  if (nxt.mode === 'learn') playAudio(nxt.id, false);
+}
+function finishSession(){
+  var t = today();
+  var learned = learnedCount(), unseen = TOTAL - learned;
+  var goal = state.settings.dailyNew;
+  var remainNew = Math.min(unseen, Math.max(0, goal - dayNew()));
+  var tomorrow = addDays(t, 1);
+  var dueTomorrow = 0;
+  for (var id in state.prog) { if (state.prog[id].due <= tomorrow) dueTomorrow++; }
+  var summary = {
+    newCount: session.newGraded || 0,
+    reviewed: session.revGraded || 0,
+    forgot: Object.keys(session.forgotIds).length,
+    streak: shownStreak(),
+    kind: session.kind,
+    sceneId: session.sceneId,
+    dueTomorrow: dueTomorrow,
+    remainNew: remainNew
+  };
+  session = null;
+  view = { name:'done', summary: summary };
+  render();
+}
+
+/* ---------- render helpers ---------- */
+function tagOf(s){ return '<div class="scene-tag">' + s.emoji + ' ' + s.title + '</div>'; }
+function audioRow(id){
+  return '<div class="audio-row">' +
+    '<button class="audio-btn" data-act="play" data-id="' + id + '" data-slow="1">🐢 慢速</button>' +
+    '<button class="audio-btn" data-act="play" data-id="' + id + '" data-slow="0">🔊 常速</button>' +
+  '</div>';
+}
+function heroProgress(learned, pct){
+  return '<div class="hero-progress"><div class="hp-bar"><i style="width:' + pct + '%"></i></div><div class="hp-text">已学 ' + learned + ' / ' + TOTAL + ' 句</div></div>';
+}
+
+function renderHome(){
+  var t = today(), goal = state.settings.dailyNew;
+  var learned = learnedCount(), unseen = TOTAL - learned;
+  var due = allDue(), dueCount = due.length;
+  var remainNew = Math.min(unseen, Math.max(0, goal - dayNew()));
+  var dailyDone = (remainNew === 0 && dueCount === 0);
+  var streak = shownStreak();
+  var pct = Math.round(learned / TOTAL * 100);
+  var started = (dayNew() > 0 || dayRev() > 0);
+  var hero;
+  if (dailyDone) {
+    var extraBtn = '';
+    if (unseen > 0) extraBtn = '<button class="btn hero-btn" data-act="start-extra">再学 10 句 →</button>';
+    else if (learned > 0) extraBtn = '<button class="btn hero-btn" data-act="start-extra">再练 10 句 ↻</button>';
+    var doneLine = '';
+    if (dayNew() > 0 || dayRev() > 0) {
+      var parts = [];
+      if (dayNew() > 0) parts.push('新学 ' + dayNew() + ' 句');
+      if (dayRev() > 0) parts.push('复习 ' + dayRev() + ' 句');
+      doneLine = parts.join('，');
+    } else doneLine = '今天没有要复习的，想练就再练 10 句';
+    hero = '<section class="hero">' +
+      '<div class="hero-date">' + prettyDate() + '</div>' +
+      '<div class="hero-title">' + (started ? '今天的任务<br>完成啦 🎉' : '今天的学习') + '</div>' +
+      '<div class="hero-done-line">' + doneLine + '</div>' +
+      extraBtn + heroProgress(learned, pct) +
+    '</section>';
+  } else {
+    var chips = [];
+    if (remainNew > 0) chips.push('<span>新学 ' + remainNew + ' 句</span>');
+    if (dueCount > 0) chips.push('<span>复习 ' + dueCount + ' 句</span>');
+    var mins = Math.max(1, Math.round((remainNew * 32 + dueCount * 18) / 60));
+    chips.push('<span class="time">约 ' + mins + ' 分钟</span>');
+    hero = '<section class="hero">' +
+      '<div class="hero-date">' + prettyDate() + '</div>' +
+      '<div class="hero-title">' + (started ? '继续今天的学习' : '今天的学习') + '</div>' +
+      '<div class="hero-chips">' + chips.join('') + '</div>' +
+      '<button class="btn hero-btn" data-act="start-daily">' + (started ? '继续学习 →' : '开始今天的学习 →') + '</button>' +
+      heroProgress(learned, pct) +
+    '</section>';
+  }
+
+  function sceneRow(s){
+    var l = s.items.filter(function(i){ return state.prog[i.id]; }).length;
+    var dueN = s.items.filter(function(i){ return state.prog[i.id] && state.prog[i.id].due <= t; }).length;
+    var done = (l === s.items.length);
+    var sub = (l === 0) ? (s.items.length + ' 句 · 还没开始') : ('已学 ' + l + ' / ' + s.items.length);
+    var right;
+    if (dueN > 0) right = '<span class="pill-due">待复习 ' + dueN + '</span>';
+    else if (done) right = '<span class="check">✓</span>';
+    else right = '<span class="chev">›</span>';
+    return '<button class="row" data-act="open-scene" data-id="' + s.id + '">' +
+      '<span class="emoji">' + s.emoji + '</span>' +
+      '<span class="row-main"><span class="row-title">' + s.title + '</span><span class="row-sub">' + sub + '</span></span>' +
+      '<span class="row-right">' + right + '</span></button>';
+  }
+  var ess = SCENES.filter(function(s){ return s.group === 'essentials'; });
+  var scs = SCENES.filter(function(s){ return s.group === 'scenes'; });
+
+  return '<header class="top"><div><div class="brand">旅行英语</div><div class="brand-sub">出国玩，开口就能用</div></div>' +
+    '<div class="streak">' + (streak > 0 ? '🔥 <b>' + streak + '</b> 天' : '🌱 新开始') + '</div></header>' +
+    hero +
+    '<section><div class="sec-head"><div><div class="sec-title">保命 50 句</div><div class="sec-desc">先学这个，一周拿下，出门心里先有底</div></div></div>' +
+    '<div class="list-card">' + ess.map(sceneRow).join('') + '</div></section>' +
+    '<section><div class="sec-head"><div><div class="sec-title">旅行场景</div><div class="sec-desc">11 个场景，按行程顺序排好，每场景 15 句</div></div></div>' +
+    '<div class="list-card">' + scs.map(sceneRow).join('') + '</div></section>' +
+    '<footer class="foot"><button class="foot-btn" data-act="silent-help">没声音？</button><span class="dot-sep">·</span><button class="foot-btn" data-act="settings">设置</button><div class="foot-note">学习记录只保存在这台手机上，不联网也能用</div></footer>';
+}
+
+function renderScene(id){
+  var s = SCENE_BY_ID[id], t = today(), goal = state.settings.dailyNew;
+  var l = s.items.filter(function(i){ return state.prog[i.id]; }).length;
+  var unseen = s.items.length - l;
+  var dueN = s.items.filter(function(i){ return state.prog[i.id] && state.prog[i.id].due <= t; }).length;
+  var btn;
+  if (unseen > 0) {
+    btn = '开始学：新学 ' + Math.min(goal, unseen) + ' 句' + (dueN ? ' + 复习 ' + dueN + ' 句' : '');
+  } else if (dueN > 0) {
+    btn = '复习待巩固的 ' + dueN + ' 句';
+  } else {
+    btn = '自由复习本场景（' + s.items.length + ' 句）';
+  }
+  var pct = Math.round(l / s.items.length * 100);
+  var rows = s.items.map(function(it, k){
+    var p = state.prog[it.id], st;
+    if (!p) st = '<span class="st st-new">未学</span>';
+    else if (p.due <= t) st = '<span class="st st-due">待复习</span>';
+    else st = '<span class="st st-ok">已学</span>';
+    var no = (k + 1 < 10 ? '0' : '') + (k + 1);
+    return '<div class="li"><button class="li-main" data-act="open-item" data-id="' + it.id + '">' +
+      '<span class="li-no">' + no + '</span>' +
+      '<span class="li-txt"><span class="row-zh">' + it.zh + '</span><span class="row-en">' + it.en + '</span></span></button>' +
+      '<span class="li-right">' + st + '<button class="li-play" data-act="play" data-id="' + it.id + '" data-slow="0" aria-label="播放">🔊</button></span></div>';
+  }).join('');
+  return '<div class="sub-top"><button class="back-btn" data-act="back">‹ 返回</button></div>' +
+    '<section class="scene-head">' +
+      '<div class="scene-emoji">' + s.emoji + '</div>' +
+      '<h1 class="scene-title">' + s.title + '</h1>' +
+      '<div class="scene-note">' + s.note + '</div>' +
+      '<div class="mini-prog"><div class="mp-bar"><i style="width:' + pct + '%"></i></div><span>已学 ' + l + ' / ' + s.items.length + '</span></div>' +
+      '<button class="btn primary big" data-act="start-scene" data-id="' + s.id + '">' + btn + '</button>' +
+    '</section>' +
+    '<div class="list-card li-card">' + rows + '</div>' +
+    '<div class="hint-line">点句子可以单独听发音、看提示</div>';
+}
+
+function renderItem(id){
+  var it = ITEM[id], s = SCENE_BY_ID[it.scene], p = state.prog[id], t = today();
+  var status;
+  if (!p) status = '还没学 · 学完这个场景就会排进复习';
+  else if (p.due <= t) status = '今天该复习了';
+  else status = '已学 · 下次复习 ' + fmtDate(p.due);
+  return '<div class="sub-top"><button class="back-btn" data-act="back">‹ 返回</button></div>' +
+    '<div class="card item-card">' + tagOf(s) +
+      '<div class="en">' + it.en + '</div>' + audioRow(it.id) +
+      '<div class="zh">' + it.zh + '</div>' +
+      '<div class="tip"><span class="tip-k">小提示</span>' + it.tip + '</div>' +
+    '</div>' +
+    '<div class="item-status">' + status + '</div>';
+}
+
+function renderSession(){
+  var c = session.cards[session.i];
+  var it = ITEM[c.id], s = SCENE_BY_ID[it.scene];
+  var total = session.cards.length;
+  var pct = Math.round(session.i / total * 100);
+  var phaseLabel;
+  if (c.mode === 'learn') phaseLabel = '新学 ' + (c.segIndex + 1) + ' / ' + c.segTotal;
+  else if (c.requeued) phaseLabel = '再练一次';
+  else if (c.phase === 'quiz') phaseLabel = '巩固 ' + (c.segIndex + 1) + ' / ' + c.segTotal;
+  else phaseLabel = '复习 ' + (c.segIndex + 1) + ' / ' + c.segTotal;
+  var body = '', foot = '';
+  if (c.mode === 'learn') {
+    body = '<div class="card learn-card">' + tagOf(s) +
+      '<div class="en">' + it.en + '</div>' + audioRow(it.id) +
+      '<div class="zh">' + it.zh + '</div>' +
+      '<div class="tip"><span class="tip-k">小提示</span>' + it.tip + '</div>' +
+    '</div><div class="s-hint">大声跟读 2 遍：先慢速，再常速</div>';
+    foot = '<button class="btn primary big" data-act="next-learn">学会了，下一句 →</button>';
+  } else if (!session.revealed) {
+    body = '<div class="card recall-card">' + tagOf(s) +
+      '<div class="prompt">想想英文怎么说</div>' +
+      '<div class="zh-big">' + it.zh + '</div>' +
+      '<div class="recall-hint">先小声说出口，再翻看答案</div>' +
+    '</div>';
+    foot = '<button class="btn primary big" data-act="reveal">看一下答案</button>';
+  } else {
+    var subs = c.requeued ? ['明天再练', '明天再见', '明天再见'] : ((c.phase === 'quiz') ? ['明天再练', '明天再见', '3 天后再见'] : ['明天再练', '明天再见', '拉长间隔']);
+    body = '<div class="card recall-card revealed">' + tagOf(s) +
+      '<div class="zh-reveal">' + it.zh + '</div>' +
+      '<div class="en">' + it.en + '</div>' + audioRow(it.id) +
+      '<div class="tip"><span class="tip-k">小提示</span>' + it.tip + '</div>' +
+    '</div><div class="grade-label">刚才想出来了吗？</div>';
+    foot = '<div class="grade-row">' +
+      '<button class="grade g0" data-act="grade" data-g="0"><b>忘了</b><span>' + subs[0] + '</span></button>' +
+      '<button class="grade g1" data-act="grade" data-g="1"><b>有点模糊</b><span>' + subs[1] + '</span></button>' +
+      '<button class="grade g2" data-act="grade" data-g="2"><b>记住了</b><span>' + subs[2] + '</span></button>' +
+    '</div>';
+  }
+  return '<div class="session">' +
+    '<div class="s-top"><button class="s-exit" data-act="back">‹ 退出</button><div class="s-phase">' + phaseLabel + '</div><button class="s-silent" data-act="silent-help">没声音？</button></div>' +
+    '<div class="s-bar"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="s-body">' + body + '</div>' +
+    '<div class="s-foot">' + foot + '</div>' +
+  '</div>';
+}
+
+function renderDone(sm){
+  var sceneName = (sm.kind === 'scene' && sm.sceneId) ? SCENE_BY_ID[sm.sceneId].title : '';
+  var head = (sm.kind === 'free') ? '复习完成！' : (sm.kind === 'scene' ? '这一组完成！' : '完成啦！');
+  var sub = (sm.kind === 'free') ? '又巩固了一遍，记得更牢了' : (sm.kind === 'scene' ? '「' + sceneName + '」这一组学完了' : '今天的学习任务完成了');
+  var note;
+  if (sm.forgot > 0) note = '<div class="done-note">有 ' + sm.forgot + ' 句没想起来，别急，多练几遍自然会记牢。</div>';
+  else note = '<div class="done-note good">一句都没忘，状态不错！</div>';
+  var next = '';
+  if (sm.dueTomorrow > 0) next += '<div class="done-next">明天有 ' + sm.dueTomorrow + ' 句等着复习</div>';
+  if (sm.remainNew > 0) next += '<div class="done-next">今天还可以再学 ' + sm.remainNew + ' 句</div>';
+  return '<div class="done-wrap">' +
+    '<div class="done-emoji">🎉</div>' +
+    '<h1 class="done-title">' + head + '</h1>' +
+    '<div class="done-sub">' + sub + '</div>' +
+    '<div class="done-tiles">' +
+      '<div class="tile"><b>' + sm.newCount + '</b><span>新学</span></div>' +
+      '<div class="tile"><b>' + sm.reviewed + '</b><span>复习</span></div>' +
+      '<div class="tile"><b>' + sm.streak + '</b><span>连续天数</span></div>' +
+    '</div>' + note + next +
+    '<button class="btn primary big" data-act="back">回到首页</button>' +
+  '</div>';
+}
+
+function renderSettings(){
+  var learned = learnedCount();
+  var daysStudied = 0;
+  for (var k in state.stats.days) { var d = state.stats.days[k]; if ((d.n || 0) + (d.r || 0) > 0) daysStudied++; }
+  var segs = [5, 10, 15, 20].map(function(n){
+    return '<button class="seg-btn' + (n === state.settings.dailyNew ? ' on' : '') + '" data-act="set-daily" data-n="' + n + '">' + n + ' 句</button>';
+  }).join('');
+  var resetBox = ui.confirmReset
+    ? '<div class="confirm-box"><div>确定要清空所有学习记录吗？清空后不能恢复。</div><div class="confirm-btns"><button class="btn ghost" data-act="cancel-reset">取消</button><button class="btn danger" data-act="do-reset">确定清空</button></div></div>'
+    : '<button class="btn ghost wide" data-act="ask-reset">清空学习记录</button>';
+  return '<div class="sub-top"><button class="back-btn" data-act="back">‹ 返回</button><div class="sub-title">设置</div></div>' +
+    '<section class="set-card"><div class="set-title">每天新学几句</div><div class="seg">' + segs + '</div>' +
+      '<div class="set-note">按每天 15～20 分钟设计，10 句最合适。想轻松一点就改成 5 句，贵在天天来。</div></section>' +
+    '<section class="set-card"><div class="set-title">试试发音</div>' +
+      '<div class="audio-row"><button class="audio-btn" data-act="play" data-id="s1-01" data-slow="1">🐢 慢速</button><button class="audio-btn" data-act="play" data-id="s1-01" data-slow="0">🔊 常速</button></div>' +
+      '<div class="set-note">没声音？先看 iPhone 侧面的静音键有没有打开，再把音量调大。</div></section>' +
+    '<section class="set-card"><div class="set-title">我的进度</div><div class="set-stats">' +
+      '<div><b>' + learned + '</b><span>已学句子</span></div>' +
+      '<div><b>' + shownStreak() + '</b><span>连续天数</span></div>' +
+      '<div><b>' + daysStudied + '</b><span>累计学习天数</span></div>' +
+    '</div></section>' +
+    '<section class="set-card"><div class="set-title">清空学习记录</div>' + resetBox + '</section>' +
+    '<div class="about">旅行英语 v0.1 · 215 句 · 美式女声<br>学习记录只保存在这台手机上，不联网也能用</div>';
+}
+
+/* ---------- render & events ---------- */
+var app = document.getElementById('app');
+function render(keepScroll){
+  var y = window.scrollY || 0;
+  var html;
+  if (view.name === 'home') html = renderHome();
+  else if (view.name === 'scene') html = renderScene(view.id);
+  else if (view.name === 'item') html = renderItem(view.id);
+  else if (view.name === 'session') html = renderSession();
+  else if (view.name === 'done') html = renderDone(view.summary);
+  else if (view.name === 'settings') html = renderSettings();
+  else html = renderHome();
+  app.innerHTML = html;
+  if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
+}
+
+app.addEventListener('click', function(e){
+  var el = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!el) return;
+  var act = el.getAttribute('data-act');
+  var id = el.getAttribute('data-id');
+  if (act === 'start-daily') { startSession('daily', null, { name:'home' }); return; }
+  if (act === 'start-extra') { startSession('extra', null, { name:'home' }); return; }
+  if (act === 'open-scene') { view = { name:'scene', id:id, back:{ name:'home' } }; render(); return; }
+  if (act === 'start-scene') { startSession('scene', id, { name:'scene', id:id, back:{ name:'home' } }); return; }
+  if (act === 'open-item') {
+    var sid = ITEM[id].scene;
+    view = { name:'item', id:id, back:{ name:'scene', id:sid, back:{ name:'home' } } };
+    render(); playAudio(id, false); return;
+  }
+  if (act === 'back') {
+    if (view.name === 'session') { var b = (session && session.back) || { name:'home' }; session = null; view = b; render(); return; }
+    view = view.back || { name:'home' }; render(); return;
+  }
+  if (act === 'play') { playAudio(id, el.getAttribute('data-slow') === '1'); return; }
+  if (act === 'next-learn') { advanceLearn(); return; }
+  if (act === 'reveal') {
+    if (session && !session.revealed) {
+      session.revealed = true; render();
+      playAudio(session.cards[session.i].id, false);
+    }
+    return;
+  }
+  if (act === 'grade') { gradeCurrent(Number(el.getAttribute('data-g'))); return; }
+  if (act === 'settings') { ui.confirmReset = false; view = { name:'settings', back:{ name:'home' } }; render(); return; }
+  if (act === 'set-daily') { state.settings.dailyNew = Number(el.getAttribute('data-n')); save(); render(true); return; }
+  if (act === 'ask-reset') { ui.confirmReset = true; render(true); return; }
+  if (act === 'cancel-reset') { ui.confirmReset = false; render(true); return; }
+  if (act === 'do-reset') {
+    state = freshDefault(); save(); ui.confirmReset = false;
+    view = { name:'home' }; render(); toast('已清空学习记录'); return;
+  }
+  if (act === 'silent-help') { toast('没声音？先看手机侧面的静音键，再把音量调大'); return; }
+});
+
+window.addEventListener('keydown', function(e){
+  if (view.name !== 'session' || !session) return;
+  if (e.target && e.target.closest && e.target.closest('button')) return;
+  var c = session.cards[session.i];
+  if (e.key === ' ' || e.key === 'Enter') {
+    e.preventDefault();
+    if (c.mode === 'learn') advanceLearn();
+    else if (!session.revealed) { session.revealed = true; render(); playAudio(c.id, false); }
+    return;
+  }
+  if (session.revealed && (e.key === '1' || e.key === '2' || e.key === '3')) {
+    gradeCurrent(Number(e.key) - 1); return;
+  }
+  if (e.key === 'r') { playAudio(c.id, false); }
+});
+
+render();
+window.__te = {
+  get state(){ return state; },
+  get session(){ return session; },
+  get view(){ return view; },
+  get audio(){ return audioEl; }
+};
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){
+    try { navigator.serviceWorker.register('./sw.js').catch(function(){}); } catch(e){}
+  });
+}
+})();
+</script>
+</body>
+</html>

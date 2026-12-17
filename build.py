@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""把 data.json + audio/*.mp3 打包进单文件 index.html，并生成 manifest 与 sw.js。"""
+import base64, hashlib, json, os, sys
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+
+def main():
+    data = json.load(open(os.path.join(BASE, "data.json"), encoding="utf-8"))
+    audio = {}
+    missing = []
+    for s in data["scenes"]:
+        for it in s["items"]:
+            p = os.path.join(BASE, "audio", it["id"] + ".mp3")
+            if not os.path.exists(p):
+                missing.append(it["id"]); continue
+            audio[it["id"]] = base64.b64encode(open(p, "rb").read()).decode("ascii")
+    if missing:
+        print("缺少音频:", missing); sys.exit(1)
+
+    tpl = open(os.path.join(BASE, "app_template.html"), encoding="utf-8").read()
+    html = tpl.replace("/*__DATA__*/", json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+    html = html.replace("/*__AUDIO__*/", json.dumps(audio, separators=(",", ":")))
+    out = os.path.join(BASE, "index.html")
+    open(out, "w", encoding="utf-8").write(html)
+    ver = hashlib.sha256(html.encode("utf-8")).hexdigest()[:10]
+
+    manifest = {
+        "name": "旅行英语 · 开口就能用",
+        "short_name": "旅行英语",
+        "description": "215 句旅行英语，每天 15 分钟：听发音、开口说、按 1/3/7/15 天自动复习。",
+        "start_url": "./index.html",
+        "scope": "./",
+        "display": "standalone",
+        "orientation": "portrait",
+        "background_color": "#FAF4EA",
+        "theme_color": "#FAF4EA",
+        "lang": "zh-CN",
+        "icons": [
+            {"src": "./icon-192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png"},
+        ],
+    }
+    open(os.path.join(BASE, "manifest.webmanifest"), "w", encoding="utf-8").write(
+        json.dumps(manifest, ensure_ascii=False, indent=2))
+
+    sw = """const CACHE = 'travel-english-%s';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
+});
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (ks) {
+    return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
+    if (hit) return hit;
+    return fetch(req).then(function (res) {
+      if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
+      return res;
+    }).catch(function () {
+      if (req.mode === 'navigate') return caches.match('./index.html');
+    });
+  }));
+});
+""" % ver
+    open(os.path.join(BASE, "sw.js"), "w", encoding="utf-8").write(sw)
+
+    items = sum(len(s["items"]) for s in data["scenes"])
+    print("index.html %.2f MB, items %d, audio %d, cache %s" % (len(html.encode("utf-8")) / 1048576.0, items, len(audio), ver))
+
+if __name__ == "__main__":
+    main()

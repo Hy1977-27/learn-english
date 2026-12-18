@@ -1,7 +1,7 @@
 {
   "name": "旅行英语 · 开口就能用",
   "short_name": "旅行英语",
-  "description": "215 句旅行英语 + 33 道情景问答（开口练，AI 帮你改语法、给更自然的说法）。",
+  "description": "215 句旅行英语 + 33 道单句问答 + 3 条连续对话（AI 帮你改语法、给更自然的说法）。",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

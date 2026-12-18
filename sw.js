@@ -1,4 +1,4 @@
-const CACHE = 'travel-english-8ee427aedd';
+const CACHE = 'travel-english-3ea5ccf8ff';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));

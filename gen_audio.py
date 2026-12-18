@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""为 data.json（215 句卡片）和 qa.json（开口练：提问 + 参考答法）生成美式发音 mp3。
-输出到 audio/：卡片用 <id>.mp3；开口练提问 Q-<qid>.mp3；参考答法 A-<qid>-<i>.mp3。已存在的跳过。"""
+"""为 data.json（215 句卡片）、qa.json（单句问答）、dialogue.json（连续对话）生成美式发音 mp3。
+输出到 audio/：卡片用 <id>.mp3；提问/对方台词 Q-<id>.mp3；参考答法 A-<id>-<i>.mp3。已存在的跳过。"""
 import asyncio, json, os, sys
 import edge_tts
 
@@ -30,6 +30,19 @@ def tasks_from_qa():
                 out.append(("A_%s_%d" % (q["id"], i), "A-%s-%d.mp3" % (q["id"], i), a["en"]))
     return out
 
+def tasks_from_dialogue():
+    path = os.path.join(BASE, "dialogue.json")
+    if not os.path.exists(path):
+        return []
+    data = json.load(open(path, encoding="utf-8"))
+    out = []
+    for dl in data["dialogues"]:
+        for t in dl["turns"]:
+            out.append(("Q_" + t["id"], "Q-" + t["id"] + ".mp3", t["q_en"]))
+            for i, a in enumerate(t["answers"]):
+                out.append(("A_%s_%d" % (t["id"], i), "A-%s-%d.mp3" % (t["id"], i), a["en"]))
+    return out
+
 async def synth(task, sem, results):
     key, fname, text = task
     path = os.path.join(OUT, fname)
@@ -50,7 +63,7 @@ async def synth(task, sem, results):
         results[key] = "FAIL " + err
 
 async def main():
-    tasks = tasks_from_cards() + tasks_from_qa()
+    tasks = tasks_from_cards() + tasks_from_qa() + tasks_from_dialogue()
     os.makedirs(OUT, exist_ok=True)
     sem = asyncio.Semaphore(CONC)
     results = {}

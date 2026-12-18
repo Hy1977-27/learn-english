@@ -320,6 +320,39 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer}
 .recheck-miss em{font-style:normal;display:inline-block;background:#fff;border-radius:8px;padding:1px 8px;margin:2px 3px 2px 0;font-weight:700;color:var(--ink)}
 .recheck-tip{font-size:13.5px;margin-top:6px;opacity:.85}
 
+/* ---------- 连续对话（v0.3） ---------- */
+.new-tag{display:inline-block;font-size:11.5px;font-weight:800;color:#fff;background:var(--amber);border-radius:6px;padding:1px 7px;vertical-align:2px;margin-left:4px;letter-spacing:1px}
+.mini-head{font-size:15px;font-weight:800;color:var(--ink2);margin:16px 4px 8px;letter-spacing:.5px}
+.en.en-long{font-size:clamp(19px,5.5vw,24px);line-height:1.38}
+.li-main.li-static{cursor:default}
+.li-main.li-static:active{background:none}
+.dlg-prev{margin-bottom:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 14px;box-shadow:0 2px 8px rgba(38,55,45,.04)}
+.dlg-prev summary{list-style:none;cursor:pointer;padding:11px 0;font-size:14px;font-weight:700;color:var(--green-d);display:flex;align-items:center;gap:6px}
+.dlg-prev summary::-webkit-details-marker{display:none}
+.dlg-prev summary::before{content:"▸";font-size:12px;color:var(--ink3);transition:transform .15s}
+.dlg-prev[open] summary::before{transform:rotate(90deg)}
+.dlg-prev[open] summary{padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.dlg-h-item{padding:9px 0 8px}
+.dlg-h-item+.dlg-h-item{border-top:1px solid #F3EDE1}
+.dlg-h-npc,.dlg-h-you,.recap-row{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;line-height:1.55;color:var(--ink);word-break:break-word}
+.dlg-h-you{margin-top:4px;color:var(--ink2)}
+.who{flex:none;font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 6px;line-height:1.4;letter-spacing:.5px;white-space:nowrap;margin-top:2px;background:var(--soft);color:var(--ink2);border:1px solid var(--line)}
+.who.me{background:var(--green-l);color:var(--green-d);border-color:transparent}
+.who.nat{background:var(--amber-l);color:#9A5A12;border-color:transparent}
+.dlg-recap{text-align:left;padding-top:calc(30px + env(safe-area-inset-top))}
+.dlg-recap .done-emoji,.dlg-recap .done-title,.dlg-recap .done-sub,.dlg-recap .done-next{text-align:center}
+.recap-title{font-size:19px;font-weight:800;margin:22px 4px 10px;letter-spacing:.3px}
+.recap-list{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
+.recap-item{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;box-shadow:0 2px 8px rgba(38,55,45,.04)}
+.recap-no{font-size:12.5px;font-weight:800;color:var(--ink3);letter-spacing:1px;margin-bottom:8px}
+.recap-row+.recap-row{margin-top:7px}
+.recap-row>div{flex:1;min-width:0}
+.recap-row em{display:block;font-style:normal;font-size:13px;color:var(--ink3);margin-top:1px;line-height:1.5}
+.recap-row.you>div{color:var(--ink);font-weight:650}
+.recap-row.nat>div{color:var(--green-d);font-weight:700}
+.recap-fix{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13.5px;color:#6B5A44;line-height:1.65;word-break:break-word}
+.recap-fix s{color:var(--red);text-decoration-thickness:1.5px}
+.recap-fix b{color:var(--green-d)}
 .done-note{text-wrap:balance}
 @media (max-height: 650px){
   .session .card{padding:16px 16px}
@@ -353,7 +386,9 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer}
 'use strict';
 var DATA = /*__DATA__*/;
 var QA_DATA = /*__QA_DATA__*/;
+var DLG_DATA = /*__DLG_DATA__*/;
 var AUDIO = /*__AUDIO__*/;
+var EXT_AUDIO = /*__EXT_AUDIO__*/;
 
 var SCENES = DATA.scenes, GROUPS = DATA.groups;
 var ITEM = {}, SCENE_BY_ID = {};
@@ -367,7 +402,7 @@ SCENES.forEach(function(s){
 var TOTAL = Object.keys(ITEM).length;
 var STORE = 'travel-english-v1';
 var INTERVALS = [1, 3, 7, 15, 30, 60, 120];
-var DEFAULT = { v:1, prog:{}, qa:{}, stats:{ streak:0, last:null, days:{} }, settings:{ dailyNew:10 } };
+var DEFAULT = { v:1, prog:{}, qa:{}, dlg:{}, stats:{ streak:0, last:null, days:{} }, settings:{ dailyNew:10 } };
 
 function freshDefault(){ return JSON.parse(JSON.stringify(DEFAULT)); }
 function load(){
@@ -377,6 +412,7 @@ function load(){
       var base = freshDefault();
       base.prog = r.prog || {};
       base.qa = r.qa || {};
+      base.dlg = r.dlg || {};
       base.stats = Object.assign(base.stats, r.stats || {});
       base.stats.days = (r.stats && r.stats.days) || {};
       base.settings = Object.assign(base.settings, r.settings || {});
@@ -454,6 +490,7 @@ function getAudioEl(){
 }
 function audioUrl(id){
   if (urlCache[id]) return urlCache[id];
+  if (EXT_AUDIO && EXT_AUDIO[id]) return EXT_AUDIO[id];
   var b64 = AUDIO[id];
   if (!b64) return null;
   try {
@@ -856,7 +893,7 @@ function renderSettings(){
       '<div><b>' + daysStudied + '</b><span>累计学习天数</span></div>' +
     '</div></section>' +
     '<section class="set-card"><div class="set-title">清空学习记录</div>' + resetBox + '</section>' +
-    '<div class="about">旅行英语 v0.2 · 215 句卡片 + 33 道开口练问答<br>学习记录只保存在这台手机上，不联网也能用基础功能</div>';
+    '<div class="about">旅行英语 v0.3 · 215 句卡片 + 33 道单句问答 + 3 条连续对话<br>学习记录只保存在这台手机上，不联网也能用基础功能</div>';
 }
 
 /*__QA_CODE__*/
@@ -875,7 +912,8 @@ function render(keepScroll){
   else if (view.name === 'qa') html = renderQA();
   else if (view.name === 'qa_pack') html = renderQAPack(view.id);
   else if (view.name === 'qa_session') html = renderQASession();
-  else if (view.name === 'qa_done') html = renderQADone(view.summary);
+  else if (view.name === 'qa_done') html = (view.summary && view.summary.kind === 'dialogue') ? renderDlgRecap(view.summary) : renderQADone(view.summary);
+  else if (view.name === 'dlg_pack') html = renderDlgPack(view.id);
   else html = renderHome();
   app.innerHTML = html;
   if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);

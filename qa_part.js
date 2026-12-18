@@ -4,6 +4,15 @@ var QQ = {}, QPACK_OF = {};
 QAPACKS.forEach(function(p){
   p.questions.forEach(function(q){ q.packId = p.id; QQ[q.id] = q; QPACK_OF[q.id] = p.id; });
 });
+var DLGS = DLG_DATA.dialogues;
+var DLTURN = {}, DLGBY = {};
+DLGS.forEach(function(d){
+  DLGBY[d.id] = d;
+  d.turns.forEach(function(t){ t.dlgId = d.id; DLTURN[t.id] = t; });
+});
+function dlgById(id){ return DLGBY[id] || null; }
+function dlgTurnsDone(d){ var n = 0; d.turns.forEach(function(t){ if (state.dlg[t.id] && state.dlg[t.id].done) n++; }); return n; }
+function dlgDoneCount(){ var n = 0; DLGS.forEach(function(d){ if (dlgTurnsDone(d) === d.turns.length) n++; }); return n; }
 var KEY_STORE = 'travel-english-sf-key';
 var SF_BASE = 'https://api.siliconflow.cn/v1';
 var SF_ASR = 'Qwen/Qwen3-ASR-1.7B';
@@ -25,8 +34,8 @@ function pad2(n){ return (n < 10 ? '0' : '') + n; }
 function qaBanner(){
   var done = qaDoneCount(), total = qaTotal();
   return '<section class="qa-banner" data-act="open-qa" role="button" tabindex="0">' +
-    '<div class="qa-b-top"><span class="qa-badge">✨ 开口练 · 新</span><span class="qa-b-count">已练 ' + done + ' / ' + total + ' 题</span></div>' +
-    '<div class="qa-b-title">情景问答：对方用英文问，你开口答</div>' +
+    '<div class="qa-b-top"><span class="qa-badge">✨ 开口练 · 升级</span><span class="qa-b-count">单句 ' + done + ' / ' + total + ' · 长对话 ' + dlgDoneCount() + ' / ' + DLGS.length + '</span></div>' +
+    '<div class="qa-b-title">开口练：单句问答 + 连续对话</div>' +
     '<div class="qa-b-desc">说错没关系，AI 帮你改语法、给更自然的说法</div>' +
     '<div class="qa-b-cta">去练一题 →</div>' +
   '</section>';
@@ -81,6 +90,13 @@ function renderQA(){
   var total = qaTotal(), done = qaDoneCount(), hasKey = !!getKey();
   var ess = QAPACKS.filter(function(p){ return p.group === 'essentials'; });
   var scn = QAPACKS.filter(function(p){ return p.group === 'scenes'; });
+  var dlgRows = DLGS.map(function(d){
+    var n = d.turns.length, dn = dlgTurnsDone(d);
+    var right = dn === n ? '<span class="check">✓</span>' : '<span class="chev">›</span>';
+    return '<button class="row" data-act="dlg-open-pack" data-id="' + d.id + '"><span class="emoji qa-emoji">' + d.emoji + '</span>' +
+      '<span class="row-main"><span class="row-title">' + esc(d.title) + '</span><span class="row-sub">' + n + ' 轮对话 · 已完成 ' + dn + ' / ' + n + ' 轮</span></span>' +
+      '<span class="row-right">' + right + '</span></button>';
+  }).join('');
   function row(p){
     var n = p.questions.length, dn = packDoneCount(p);
     var right = dn === n ? '<span class="check">✓</span>' : '<span class="chev">›</span>';
@@ -89,17 +105,20 @@ function renderQA(){
       '<span class="row-right">' + right + '</span></button>';
   }
   var keyBox = hasKey
-    ? '<div class="qa-ok">语音服务已就绪 ✓ <span>用你的硅基流动账号，按量计费</span></div>'
+    ? '<div class="qa-ok">语音服务已就绪 ✓ <span>用你的硅基流动账号计费</span></div>'
     : '<div class="qa-warn"><div><b>还差一步：</b>先在「设置」里填写硅基流动 API Key，才能开口练。</div><button class="btn primary small" data-act="qa-go-settings">去设置</button></div>';
   return '<div class="sub-top"><button class="back-btn" data-act="back">‹ 返回</button><div class="sub-title">开口练 · 情景问答</div></div>' +
-    '<section class="qa-intro"><div class="qa-intro-title">对方用英文问，你开口答</div>' +
-      '<div class="qa-intro-desc">说错没关系。AI 会听懂你的意思，帮你改语法，再给你一句更自然的说法。</div>' +
-      '<div class="qa-steps"><span>① 听对方问</span><span>② 点麦克风开口说</span><span>③ 看 AI 怎么改</span><span>④ 照着再说一遍</span></div>' +
-      '<div class="qa-prog"><span>已练 ' + done + ' / ' + total + ' 题</span><div class="mp-bar"><i style="width:' + (total ? Math.round(done / total * 100) : 0) + '%"></i></div></div>' +
+    '<section class="qa-intro"><div class="qa-intro-title">对方开口，你也开口答</div>' +
+      '<div class="qa-intro-desc">单句问答 + 连续对话都在这。说错没关系：AI 会听懂你的意思，帮你改语法，再给你一句更自然的说法。</div>' +
+      '<div class="qa-steps"><span>① 听对方说</span><span>② 点麦克风开口说</span><span>③ 看 AI 怎么改</span><span>④ 照着再说一遍</span></div>' +
+      '<div class="qa-prog"><span>单句 ' + done + ' / ' + total + ' · 长对话 ' + dlgDoneCount() + ' / ' + DLGS.length + '</span><div class="mp-bar"><i style="width:' + (total ? Math.round((done + dlgDoneCount() * 6) / (total + DLGS.length * 6) * 100) : 0) + '%"></i></div></div>' +
     '</section>' + keyBox +
-    '<div class="sec-head"><div><div class="sec-title">保命 50 句</div><div class="sec-desc">遇到状况时最常用的开口句，练到张嘴就来</div></div></div>' +
+    '<div class="sec-head"><div><div class="sec-title">连续对话 · 完整流程 <span class="new-tag">新</span></div><div class="sec-desc">一整段聊下来，每轮马上批改，聊完还有总复盘</div></div></div>' +
+    '<div class="list-card">' + dlgRows + '</div>' +
+    '<div class="sec-head"><div><div class="sec-title">单句问答</div><div class="sec-desc">一题一句，先把常用句子练熟（33 题）</div></div></div>' +
+    '<div class="mini-head">保命 50 句</div>' +
     '<div class="list-card">' + ess.map(row).join('') + '</div>' +
-    '<div class="sec-head"><div><div class="sec-title">旅行场景 · 开口练</div><div class="sec-desc">先练最常用的 3 个场景，以后会继续加</div></div></div>' +
+    '<div class="mini-head">旅行场景</div>' +
     '<div class="list-card">' + scn.map(row).join('') + '</div>' +
     '<div class="qa-foot-note">需要联网：录音会发给硅基流动做听写和批改，本 App 不留存你的录音。<br>第一次点麦克风会弹出「允许使用麦克风」，点允许就好。</div>';
 }
@@ -129,14 +148,50 @@ function renderQAPack(id){
     '<div class="hint-line">点问题可以单独练这一题；点 🔊 可以先听对方怎么问</div>';
 }
 
+function renderDlgPack(id){
+  var d = dlgById(id); if (!d) return renderQA();
+  var n = d.turns.length, dn = dlgTurnsDone(d), hasKey = !!getKey();
+  var rows = d.turns.map(function(t, k){
+    var st = state.dlg[t.id], pill;
+    if (st && st.done) pill = '<span class="st st-ok">已过' + (st.reread ? ' · 再读✓' : '') + '</span>';
+    else pill = '<span class="st st-new">未练</span>';
+    return '<div class="li"><div class="li-main li-static"><span class="li-no">' + pad2(k + 1) + '</span>' +
+      '<span class="li-txt"><span class="row-zh">' + esc(t.q_en) + '</span><span class="row-en">' + esc(t.q_zh) + '</span></span></div>' +
+      '<span class="li-right">' + pill + '<button class="li-play" data-act="play" data-id="Q_' + t.id + '" aria-label="播放">🔊</button></span></div>';
+  }).join('');
+  var label = dn === n ? '再聊一遍（共 ' + n + ' 轮）' : '开始对话（共 ' + n + ' 轮）';
+  var warn = hasKey ? '' : '<div class="qa-warn"><div><b>还差一步：</b>先在「设置」里填写硅基流动 API Key，才能开口练。</div><button class="btn primary small" data-act="qa-go-settings">去设置</button></div>';
+  return '<div class="sub-top"><button class="back-btn" data-act="back">‹ 返回</button></div>' +
+    '<section class="scene-head">' +
+      '<div class="scene-emoji qa-emoji">' + d.emoji + '</div>' +
+      '<h1 class="scene-title">' + esc(d.title) + '</h1>' +
+      '<div class="scene-note">' + esc(d.note) + '</div>' +
+      '<div class="mini-prog"><div class="mp-bar"><i style="width:' + Math.round(dn / n * 100) + '%"></i></div><span>已完成 ' + dn + ' / ' + n + ' 轮</span></div>' +
+      '<button class="btn primary big" data-act="dlg-start" data-id="' + d.id + '">' + label + '</button>' +
+    '</section>' + warn +
+    '<div class="list-card li-card">' + rows + '</div>' +
+    '<div class="hint-line">整段对话按顺序从头聊；点 🔊 可以先听对方要说什么</div>';
+}
+
 /* ---------- 开口练 · 答题会话 ---------- */
 function qaStart(packId, qids, prevView){
   if (rec) stopRecSilently();
-  qa = { packId:packId, qids:qids.slice(), i:0, phase:'ask', hintOpen:false, recMode:null,
+  qa = { kind:'single', packId:packId, qids:qids.slice(), i:0, phase:'ask', hintOpen:false, recMode:null,
          transcript:'', transcript2:'', result:null, recheck:null, error:'', editOpen:false,
-         stageText:'', curDone:false, curRereadOk:false,
+         stageText:'', curDone:false, curRereadOk:false, history:[], curEntry:null,
          stats:{ practiced:0, corrected:0, off:0, rereadOk:0 } };
   view = { name:'qa_session', back: prevView || { name:'qa_pack', id:packId, back:{ name:'qa' } } };
+  render();
+  playAudio('Q_' + qa.qids[0], false);
+}
+function dlgStart(dlgId, prevView){
+  if (rec) stopRecSilently();
+  var d = dlgById(dlgId); if (!d) return;
+  qa = { kind:'dialogue', dlgId:dlgId, packId:null, qids:d.turns.map(function(t){ return t.id; }), i:0, phase:'ask', hintOpen:false, recMode:null,
+         transcript:'', transcript2:'', result:null, recheck:null, error:'', editOpen:false,
+         stageText:'', curDone:false, curRereadOk:false, history:[], curEntry:null,
+         stats:{ practiced:0, corrected:0, off:0, rereadOk:0 } };
+  view = { name:'qa_session', back: prevView || { name:'dlg_pack', id:dlgId, back:{ name:'qa' } } };
   render();
   playAudio('Q_' + qa.qids[0], false);
 }
@@ -151,8 +206,17 @@ function qaLeave(){
 function qaNext(){
   if (!qa) return;
   if (rec) stopRecSilently();
+  var isDlg = qa.kind === 'dialogue';
+  if (isDlg && qa.curEntry) { qa.history.push(qa.curEntry); qa.curEntry = null; }
   if (qa.i + 1 >= qa.qids.length) {
-    qaLast = { packId:qa.packId, qids:qa.qids.slice(), stats:qa.stats, streak:shownStreak(), date:today() };
+    if (isDlg) {
+      qaLast = { kind:'dialogue', dlgId:qa.dlgId, qids:qa.qids.slice(), stats:qa.stats, streak:shownStreak(), date:today(), history:qa.history.slice() };
+      qa = null;
+      view = { name:'qa_done', summary:qaLast, back:{ name:'dlg_pack', id:qaLast.dlgId, back:{ name:'qa' } } };
+      render();
+      return;
+    }
+    qaLast = { kind:'single', packId:qa.packId, qids:qa.qids.slice(), stats:qa.stats, streak:shownStreak(), date:today() };
     qa = null;
     view = { name:'qa_done', summary:qaLast, back:{ name:'qa_pack', id:qaLast.packId, back:{ name:'qa' } } };
     render();
@@ -160,21 +224,33 @@ function qaNext(){
   }
   qa.i++;
   qa.phase = 'ask'; qa.hintOpen = false; qa.recMode = null; qa.transcript = ''; qa.transcript2 = '';
-  qa.result = null; qa.recheck = null; qa.error = ''; qa.editOpen = false; qa.curDone = false; qa.curRereadOk = false;
+  qa.result = null; qa.recheck = null; qa.error = ''; qa.editOpen = false; qa.curDone = false; qa.curRereadOk = false; qa.curEntry = null;
   render();
   playAudio('Q_' + qa.qids[qa.i], false);
 }
 
 function renderQASession(){
   if (!qa) return renderQA();
-  var q = QQ[qa.qids[qa.i]];
-  var p = packById(q.packId);
+  var isDlg = qa.kind === 'dialogue';
+  var q = isDlg ? DLTURN[qa.qids[qa.i]] : QQ[qa.qids[qa.i]];
+  var p = isDlg ? dlgById(qa.dlgId) : packById(q.packId);
   var total = qa.qids.length, pct = Math.round(qa.i / total * 100);
   var tag = '<div class="scene-tag">' + p.emoji + ' ' + esc(p.title) + '</div>';
   var body = '', foot = '';
   var errBox = qa.error ? '<div class="qa-error">' + esc(qa.error) + '</div>' : '';
   var hasKey = !!getKey();
   var lastQ = (qa.i === total - 1);
+  var enCls = 'en' + (q.q_en.length > 46 ? ' en-long' : '');
+  var nextLabel = lastQ ? (isDlg ? '完成对话 ✓' : '完成 ✓') : (isDlg ? '下一轮 →' : '下一题 →');
+  var histHtml = '';
+  if (isDlg && qa.history && qa.history.length) {
+    var hlines = qa.history.map(function(h){
+      var ht = DLTURN[h.id];
+      return '<div class="dlg-h-item"><div class="dlg-h-npc"><span class="who">对方</span>' + esc(ht.q_en) + '</div>' +
+        '<div class="dlg-h-you"><span class="who me">你</span>' + esc(h.transcript) + '</div></div>';
+    }).join('');
+    histHtml = '<details class="dlg-prev"><summary>前面聊了 ' + qa.history.length + ' 轮（点开看）</summary>' + hlines + '</details>';
+  }
 
   if (qa.phase === 'ask') {
     var hintHtml = '';
@@ -188,9 +264,9 @@ function renderQASession(){
         (q.keys && q.keys.length ? '<div class="hint-keys"><b>关键词</b>　' + q.keys.map(function(k){ return esc(k); }).join('　·　') + '</div>' : '') +
         refs + (q.answers_tip ? '<div class="ref-tip">小提示：' + esc(q.answers_tip) + '</div>' : '') + '</div>';
     }
-    body = '<div class="card qa-q-card">' + tag +
-        '<div class="qa-prompt">对方用英文问你</div>' +
-        '<div class="en">' + esc(q.q_en) + '</div>' + audioRow('Q_' + q.id) +
+    body = histHtml + '<div class="card qa-q-card">' + tag +
+        '<div class="qa-prompt">' + (isDlg ? '对方说' : '对方用英文问你') + '</div>' +
+        '<div class="' + enCls + '">' + esc(q.q_en) + '</div>' + audioRow('Q_' + q.id) +
         '<div class="zh qa-zh">' + esc(q.q_zh) + '</div>' +
         '<div class="tip"><span class="tip-k">小提示</span>' + esc(q.tip) + '</div>' +
       '</div>' + hintHtml + errBox;
@@ -213,7 +289,7 @@ function renderQASession(){
     } else {
       body = '<div class="card qa-q-card">' + tag +
         '<div class="qa-prompt">你的回答</div>' +
-        '<div class="en">' + esc(q.q_en) + '</div>' +
+        '<div class="' + enCls + '">' + esc(q.q_en) + '</div>' +
         '<div class="zh qa-zh">' + esc(q.q_zh) + '</div>' +
         '<div class="rec-box"><div class="rec-pulse">🎤</div><div class="rec-time" id="rec-time">0:00</div><div class="rec-label" id="rec-label">正在准备麦克风…</div></div>' +
       '</div>';
@@ -254,7 +330,7 @@ function renderQASession(){
           (r.alt ? '<div class="fb-alt"><span>也可以说：</span>' + esc(r.alt) + (r.alt_zh ? '<em>' + esc(r.alt_zh) + '</em>' : '') + '</div>' : '') +
         '</div>' + corrHtml +
       '</div>' + errBox;
-      foot = '<div class="qa-feedback-foot"><button class="btn ghost" data-act="qa-next">' + (lastQ ? '完成 ✓' : '下一题 →') + '</button>' +
+      foot = '<div class="qa-feedback-foot"><button class="btn ghost" data-act="qa-next">' + nextLabel + '</button>' +
         '<button class="btn primary" data-act="qa-record" data-mode="reread">🔁 照着说一遍</button></div>';
     }
   } else if (qa.phase === 'recheck') {
@@ -269,18 +345,19 @@ function renderQASession(){
       resHtml +
       '<div class="audio-row fb-audio"><button class="audio-btn" data-act="qa-play-nat">🔊 听标准说法</button></div>' +
     '</div>' + errBox;
-    foot = '<div class="qa-feedback-foot"><button class="btn ghost" data-act="qa-next">' + (lastQ ? '完成 ✓' : '下一题 →') + '</button>' +
+    foot = '<div class="qa-feedback-foot"><button class="btn ghost" data-act="qa-next">' + nextLabel + '</button>' +
       '<button class="btn primary" data-act="qa-record" data-mode="reread">🔁 再说一遍</button></div>';
   }
+  var headLabel = (isDlg ? '连续对话 ' : '开口练 ') + (qa.i + 1) + ' / ' + total;
   if (qa.phase === 'processing' || qa.phase === 'rechecking') {
     return '<div class="session qa-session">' +
-      '<div class="s-top"><button class="s-exit" data-act="back">‹ 退出</button><div class="s-phase">开口练 ' + (qa.i + 1) + ' / ' + total + '</div><button class="s-silent" data-act="silent-help">没声音？</button></div>' +
+      '<div class="s-top"><button class="s-exit" data-act="back">‹ 退出</button><div class="s-phase">' + headLabel + '</div><button class="s-silent" data-act="silent-help">没声音？</button></div>' +
       '<div class="s-bar"><i style="width:' + pct + '%"></i></div>' +
       '<div class="s-body">' + body + '</div>' +
     '</div>';
   }
   return '<div class="session qa-session">' +
-    '<div class="s-top"><button class="s-exit" data-act="back">‹ 退出</button><div class="s-phase">开口练 ' + (qa.i + 1) + ' / ' + total + '</div><button class="s-silent" data-act="silent-help">没声音？</button></div>' +
+    '<div class="s-top"><button class="s-exit" data-act="back">‹ 退出</button><div class="s-phase">' + headLabel + '</div><button class="s-silent" data-act="silent-help">没声音？</button></div>' +
     '<div class="s-bar"><i style="width:' + pct + '%"></i></div>' +
     '<div class="s-body">' + body + '</div>' +
     (foot ? '<div class="s-foot">' + foot + '</div>' : '') +
@@ -313,14 +390,55 @@ function renderQADone(sm){
   '</div>';
 }
 
+function renderDlgRecap(sm){
+  if (!sm) return renderQA();
+  var d = dlgById(sm.dlgId) || { title:'连续对话', emoji:'🎉' };
+  var total = sm.qids.length, practiced = sm.stats.practiced || 0;
+  var okCount = Math.max(0, practiced - (sm.stats.off || 0));
+  var items = (sm.history || []).map(function(h, idx){
+    var t = DLTURN[h.id], r = h.result || {};
+    var corr = '';
+    if (r.corrections && r.corrections.length) {
+      corr = '<div class="recap-fix">' + r.corrections.map(function(c){
+        return '<div>改：<s>' + esc(c.wrong) + '</s> → <b>' + esc(c.right) + '</b></div>';
+      }).join('') + '</div>';
+    }
+    return '<div class="recap-item">' +
+      '<div class="recap-no">第 ' + (idx + 1) + ' 轮' + (h.rereadOk ? ' · 再读✓' : '') + '</div>' +
+      '<div class="recap-row npc"><span class="who">对方</span><div>' + esc(t.q_en) + '<em>' + esc(t.q_zh) + '</em></div></div>' +
+      '<div class="recap-row you"><span class="who me">你</span><div>' + esc(h.transcript) + '</div></div>' +
+      (r.natural ? '<div class="recap-row nat"><span class="who nat">更自然</span><div>' + esc(r.natural) + (r.natural_zh ? '<em>' + esc(r.natural_zh) + '</em>' : '') + '</div></div>' : '') +
+      corr +
+    '</div>';
+  }).join('');
+  return '<div class="done-wrap dlg-recap">' +
+    '<div class="done-emoji">🎉</div>' +
+    '<h1 class="done-title">整段对话完成！</h1>' +
+    '<div class="done-sub">' + esc(d.emoji + ' ' + d.title) + ' · 共 ' + total + ' 轮</div>' +
+    '<div class="done-tiles">' +
+      '<div class="tile"><b>' + practiced + ' / ' + total + '</b><span>聊了几轮</span></div>' +
+      '<div class="tile"><b>' + okCount + '</b><span>意思答到</span></div>' +
+      '<div class="tile"><b>' + (sm.stats.rereadOk || 0) + '</b><span>再读通过</span></div>' +
+    '</div>' +
+    '<div class="recap-title">整段对话复盘</div>' +
+    '<div class="recap-list">' + items + '</div>' +
+    '<div class="done-next">明天再聊一遍，整段流程会更顺</div>' +
+    '<button class="btn primary big" data-act="qa-done-home">回到首页</button>' +
+    '<button class="btn ghost wide" style="margin-top:10px" data-act="qa-again">再聊一遍</button>' +
+  '</div>';
+}
+
 /* ---------- 点击分发 ---------- */
 function qaClick(act, el){
   var id = el.getAttribute('data-id');
   if (act === 'open-qa') { view = { name:'qa', back:{ name:'home' } }; render(); return true; }
   if (act === 'qa-go-settings') {
-    var backView = (view && view.name === 'qa_session') ? { name:'qa_session' } : { name:'qa' };
+    var backView = (view && view.name === 'qa_session') ? { name:'qa_session' }
+      : ((view && view.name === 'dlg_pack') ? { name:'dlg_pack', id:view.id, back:{ name:'qa' } } : { name:'qa' });
     view = { name:'settings', back:backView }; render(); return true;
   }
+  if (act === 'dlg-open-pack') { view = { name:'dlg_pack', id:id, back:{ name:'qa' } }; render(); return true; }
+  if (act === 'dlg-start') { dlgStart(id, { name:'dlg_pack', id:id, back:{ name:'qa' } }); return true; }
   if (act === 'qa-open-pack') { view = { name:'qa_pack', id:id, back:{ name:'qa' } }; render(); return true; }
   if (act === 'qa-start-pack') {
     var p = packById(id);
@@ -347,7 +465,13 @@ function qaClick(act, el){
   if (act === 'qa-key-test') { qaKeyTest(); return true; }
   if (act === 'qa-key-clear') { setKey(''); ui.qaKeyStatus = null; render(true); toast('已清除保存的 Key'); return true; }
   if (act === 'qa-done-home') { view = { name:'home' }; render(); return true; }
-  if (act === 'qa-again') { if (qaLast) qaStart(qaLast.packId, qaLast.qids, { name:'qa_pack', id:qaLast.packId, back:{ name:'qa' } }); return true; }
+  if (act === 'qa-again') {
+    if (qaLast) {
+      if (qaLast.kind === 'dialogue') dlgStart(qaLast.dlgId, { name:'dlg_pack', id:qaLast.dlgId, back:{ name:'qa' } });
+      else qaStart(qaLast.packId, qaLast.qids, { name:'qa_pack', id:qaLast.packId, back:{ name:'qa' } });
+    }
+    return true;
+  }
   if (act === 'qa-done-pack') { if (qaLast) { view = { name:'qa_pack', id:qaLast.packId, back:{ name:'qa' } }; render(); } return true; }
   return false;
 }
@@ -526,6 +650,31 @@ var QA_SYSTEM_PROMPT = `你是一位耐心、鼓励的英语口语陪练老师�
 8. 全部内容必须是一个合法的 JSON 对象，不要输出 markdown、解释或多余文字。格式：
 {"meaning_ok":true,"meaning_note":"答到啦","praise":"敢开口就是进步","natural":"...","natural_zh":"...","alt":"","alt_zh":"","corrections":[{"wrong":"...","right":"...","why":"..."}]}`;
 
+function normalizeFeedback(obj){
+  if (!obj || obj.natural == null || !String(obj.natural).trim()) { var e = new Error('AI 返回的内容格式不对，再试一次'); e.badFormat = true; throw e; }
+  var corr = [];
+  if (Object.prototype.toString.call(obj.corrections) === '[object Array]') {
+    obj.corrections.slice(0, 2).forEach(function(c){
+      if (c && c.wrong && c.right) corr.push({ wrong:String(c.wrong), right:String(c.right), why:String(c.why || '') });
+    });
+  }
+  var natural = String(obj.natural || '').trim();
+  var alt = String(obj.alt || '').trim();
+  if (alt === natural) alt = '';
+  return { meaning_ok: (obj.meaning_ok === true || obj.meaning_ok === 'true'),
+    meaning_note:String(obj.meaning_note || ''), praise:String(obj.praise || ''),
+    natural:natural, natural_zh:String(obj.natural_zh || ''), alt:alt, alt_zh:String(obj.alt_zh || ''),
+    corrections:corr };
+}
+function chatJson(sysPrompt, userMsg, key){
+  var body = { model:SF_LLM, temperature:0.2, max_tokens:1000, response_format:{ type:'json_object' },
+    messages:[ { role:'system', content:sysPrompt }, { role:'user', content:userMsg } ] };
+  return fetchWithTimeout(SF_BASE + '/chat/completions', { method:'POST', headers:{ 'Authorization':'Bearer ' + key, 'Content-Type':'application/json' }, body:JSON.stringify(body) }, 45000)
+    .then(respJson).then(function(d){
+      var txt = (d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '';
+      return normalizeFeedback(parseJsonLoose(txt));
+    });
+}
 function sfFeedback(qid, transcript, key){
   var q = QQ[qid];
   var refs = q.answers.map(function(a, i){ return (i + 1) + '. ' + a.en; }).join('\n');
@@ -533,27 +682,37 @@ function sfFeedback(qid, transcript, key){
     '\n出题人想让学生说的意思：' + (q.tip || '') +
     '\n参考答案（仅供你判断，不必要求学生照搬）：\n' + refs +
     '\n学生的英文回答（语音识别转写，可能有个别识别小误差，小误差不要当语法错纠正）：' + transcript;
-  var body = { model:SF_LLM, temperature:0.2, max_tokens:1000, response_format:{ type:'json_object' },
-    messages:[ { role:'system', content:QA_SYSTEM_PROMPT }, { role:'user', content:userMsg } ] };
-  return fetchWithTimeout(SF_BASE + '/chat/completions', { method:'POST', headers:{ 'Authorization':'Bearer ' + key, 'Content-Type':'application/json' }, body:JSON.stringify(body) }, 45000)
-    .then(respJson).then(function(d){
-      var txt = (d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '';
-      var obj = parseJsonLoose(txt);
-      if (!obj || obj.natural == null || !String(obj.natural).trim()) { var e = new Error('AI 返回的内容格式不对，再试一次'); e.badFormat = true; throw e; }
-      var corr = [];
-      if (Object.prototype.toString.call(obj.corrections) === '[object Array]') {
-        obj.corrections.slice(0, 2).forEach(function(c){
-          if (c && c.wrong && c.right) corr.push({ wrong:String(c.wrong), right:String(c.right), why:String(c.why || '') });
-        });
-      }
-      var natural = String(obj.natural || '').trim();
-      var alt = String(obj.alt || '').trim();
-      if (alt === natural) alt = '';
-      return { meaning_ok: (obj.meaning_ok === true || obj.meaning_ok === 'true'),
-        meaning_note:String(obj.meaning_note || ''), praise:String(obj.praise || ''),
-        natural:natural, natural_zh:String(obj.natural_zh || ''), alt:alt, alt_zh:String(obj.alt_zh || ''),
-        corrections:corr };
-    });
+  return chatJson(QA_SYSTEM_PROMPT, userMsg, key);
+}
+var DL_SYSTEM_PROMPT = `你是一位耐心、鼓励的英语口语陪练老师。学生是一位50岁的中国人，正在为出国旅行练口语，基础是初级（大约A2，只认得常用词和简单句），最怕说错，常常不知道怎么说。
+学生正在做一个连续多轮的旅行场景角色扮演：AI/对方扮演工作人员（例如海关官员、酒店前台、餐厅服务员），学生扮演旅客。你会收到到目前为止的对话，以及学生这一轮回答的语音识别转写。请只针对学生这一轮的回答给出简短、具体、友好的反馈。
+
+请遵守：
+1. 先肯定他敢开口。praise 用一句不超过 20 字的中文鼓励，必须真实、具体：只能夸他确实做对了的地方，绝对不能夸 corrections 里正在纠正的地方；找不到具体的优点就写“接得上话，很棒！”之类的通用鼓励。
+2. meaning_ok：学生这一轮的回答是否回应了对方、意思是否正确、对方能不能听懂。只要接得上、答到点上就算 true；小语法错、口音、不完整都不影响 true。如果答非所问、完全听不懂，或用中文回答，则 meaning_ok=false，并在 meaning_note 用一句温和中文说明。
+3. natural：这一轮学生最自然、最简单的英文回应（第一人称，直接对对方说）。尽量沿用学生原句里合理的信息；信息不清楚或不合理就用参考答案改写。不要用复杂从句和生僻词。
+4. alt：可选，一个更地道的替代表达；没有就给空字符串 ""。alt_zh 是 alt 的中文意思，没有就 ""。
+5. natural_zh：natural 的简体中文意思。
+6. corrections：只列真正需要改的地方，最多 2 条：wrong（学生原句原话片段）、right（改后片段）、why（大白话简体中文，一句话说清，不用语法术语）。学生的句子基本正确（哪怕简单）就给空数组 []。语音识别的小误差不要当语法错误。
+7. meaning_note：一句话中文，说明这轮有没有接上（答到了可写“接上啦，对方一听就懂”之类；没接上就温和说明）。
+8. 只输出一个合法 JSON 对象，不要 markdown 或多余文字。格式：
+{"meaning_ok":true,"meaning_note":"接上啦","praise":"敢开口就是进步","natural":"...","natural_zh":"...","alt":"","alt_zh":"","corrections":[{"wrong":"...","right":"...","why":"..."}]}`;
+function dlFeedback(dlgId, index, history, qid, transcript, key){
+  var d = dlgById(dlgId), q = DLTURN[qid];
+  var lines = [];
+  (history || []).forEach(function(h){
+    var ht = DLTURN[h.id];
+    lines.push('对方：' + ht.q_en);
+    lines.push('学生：' + h.transcript);
+  });
+  lines.push('对方：' + q.q_en + '（中文：' + q.q_zh + '）');
+  var refs = q.answers.map(function(a, i){ return (i + 1) + '. ' + a.en; }).join('\n');
+  var userMsg = '场景：' + d.title + '（第 ' + (index + 1) + ' 轮，共 ' + d.turns.length + ' 轮）' +
+    '\n对话到目前为止：\n' + lines.join('\n') +
+    '\n这一轮学生应该表达的意思：' + (q.tip || '') +
+    '\n参考答案（仅供你判断，不必要求学生照搬）：\n' + refs +
+    '\n学生这一轮的英文回答（语音识别转写，可能有个别识别小误差，小误差不要当语法错纠正）：' + transcript;
+  return chatJson(DL_SYSTEM_PROMPT, userMsg, key);
 }
 
 function markQADone(qid, res){
@@ -564,12 +723,36 @@ function markQADone(qid, res){
   state.qa[qid] = st;
   var d = dayRec(); d.q = (d.q || 0) + 1;
 }
+function markDlgTurnDone(qid, res){
+  var t = today();
+  touchStreak();
+  var st = state.dlg[qid] || { done:false, times:0, reread:false };
+  st.done = true; st.times = (st.times || 0) + 1; st.last = t; st.verdict = res.meaning_ok ? 'ok' : 'off';
+  state.dlg[qid] = st;
+  var d = dayRec(); d.q = (d.q || 0) + 1;
+}
+function applyFeedbackResult(res, qid){
+  qa.result = res; qa.phase = 'feedback'; qa.error = ''; qa.editOpen = false; qa.hintOpen = false;
+  var isDlg = qa.kind === 'dialogue';
+  if (isDlg) qa.curEntry = { id:qid, transcript:qa.transcript, result:res, rereadOk:false };
+  if (!qa.curDone) {
+    qa.curDone = true;
+    qa.stats.practiced++;
+    if (!res.meaning_ok) qa.stats.off++;
+    if (res.corrections.length) qa.stats.corrected++;
+    if (isDlg) markDlgTurnDone(qid, res); else markQADone(qid, res);
+  }
+  save();
+  render();
+}
 function runAnswerFlow(blob, ext){
   var key = getKey();
   if (!qa) return;
   if (!key) { qa.phase = 'ask'; qa.error = '还没填语音服务的 API Key，去「设置」里填一下。'; render(); return; }
   var qid = qa.qids[qa.i];
-  qa.phase = 'processing'; qa.stageText = '正在听你说了什么…'; qa.transcript = ''; qa.result = null; qa.recheck = null; qa.error = ''; qa.editOpen = false;
+  var isDlg = qa.kind === 'dialogue';
+  var histSnap = isDlg ? qa.history.slice() : null;
+  qa.phase = 'processing'; qa.stageText = '正在听你说了什么…'; qa.transcript = ''; qa.result = null; qa.recheck = null; qa.error = ''; qa.editOpen = false; qa.curEntry = null;
   render();
   sfAsr(blob, ext, key).then(function(text){
     if (!qa || qa.phase !== 'processing') return null;
@@ -582,18 +765,10 @@ function runAnswerFlow(blob, ext){
     }
     qa.stageText = 'AI 老师正在想怎么说更自然…';
     if (view.name === 'qa_session') render();
-    return sfFeedback(qid, text, key).then(function(res){
+    var fb = isDlg ? dlFeedback(qa.dlgId, qa.i, histSnap, qid, text, key) : sfFeedback(qid, text, key);
+    return fb.then(function(res){
       if (!qa || qa.phase !== 'processing') return;
-      qa.result = res; qa.phase = 'feedback'; qa.error = ''; qa.editOpen = false; qa.hintOpen = false;
-      if (!qa.curDone) {
-        qa.curDone = true;
-        qa.stats.practiced++;
-        if (!res.meaning_ok) qa.stats.off++;
-        if (res.corrections.length) qa.stats.corrected++;
-        markQADone(qid, res);
-      }
-      save();
-      render();
+      applyFeedbackResult(res, qid);
     });
   }).catch(function(err){
     if (!qa) return;
@@ -607,19 +782,14 @@ function qaRetryLLM(){
   var key = getKey();
   if (!key) { toast('先去「设置」里填好 API Key'); return; }
   var qid = qa.qids[qa.i];
+  var isDlg = qa.kind === 'dialogue';
+  var histSnap = isDlg ? qa.history.slice() : null;
   qa.phase = 'processing'; qa.stageText = 'AI 老师正在想怎么说更自然…'; qa.error = ''; qa.result = null;
   render();
-  sfFeedback(qid, qa.transcript, key).then(function(res){
+  var fb = isDlg ? dlFeedback(qa.dlgId, qa.i, histSnap, qid, qa.transcript, key) : sfFeedback(qid, qa.transcript, key);
+  fb.then(function(res){
     if (!qa || qa.phase !== 'processing') return;
-    qa.result = res; qa.phase = 'feedback'; qa.error = ''; qa.editOpen = false;
-    if (!qa.curDone) {
-      qa.curDone = true;
-      qa.stats.practiced++;
-      if (!res.meaning_ok) qa.stats.off++;
-      if (res.corrections.length) qa.stats.corrected++;
-      markQADone(qid, res);
-    }
-    save(); render();
+    applyFeedbackResult(res, qid);
   }).catch(function(err){
     if (!qa) return;
     qa.phase = 'feedback'; qa.error = qaErrText(err); render();
@@ -671,9 +841,12 @@ function runRereadFlow(blob, ext){
     qa.phase = 'recheck';
     if (cmp.ok && !qa.curRereadOk) {
       qa.curRereadOk = true; qa.stats.rereadOk++;
-      var st = state.qa[qid];
-      if (!st) { st = state.qa[qid] = { done:true, times:1, last:today(), reread:false }; }
+      var isDlg = qa.kind === 'dialogue';
+      var store = isDlg ? state.dlg : state.qa;
+      var st = store[qid];
+      if (!st) { st = store[qid] = { done:true, times:1, last:today(), reread:false }; }
       st.reread = true;
+      if (isDlg && qa.curEntry) qa.curEntry.rereadOk = true;
       touchStreak(); save();
     }
     render();

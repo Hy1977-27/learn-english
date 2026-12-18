@@ -7,7 +7,9 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 def main():
     data = json.load(open(os.path.join(BASE, "data.json"), encoding="utf-8"))
     qa = json.load(open(os.path.join(BASE, "qa.json"), encoding="utf-8"))
+    dlg = json.load(open(os.path.join(BASE, "dialogue.json"), encoding="utf-8"))
     audio = {}
+    ext = {}   # 参考答法音频不内嵌，放 audio/ 按需加载（离线未缓存时回退手机朗读），减小首页体积
     missing = []
     # 215 句卡片音频
     for s in data["scenes"]:
@@ -24,10 +26,24 @@ def main():
                 missing.append("Q_" + q["id"]); continue
             audio["Q_" + q["id"]] = base64.b64encode(open(p, "rb").read()).decode("ascii")
             for i, _a in enumerate(q["answers"]):
-                p = os.path.join(BASE, "audio", "A-%s-%d.mp3" % (q["id"], i))
+                fn = "A-%s-%d.mp3" % (q["id"], i)
+                p = os.path.join(BASE, "audio", fn)
                 if not os.path.exists(p):
                     missing.append("A_%s_%d" % (q["id"], i)); continue
-                audio["A_%s_%d" % (q["id"], i)] = base64.b64encode(open(p, "rb").read()).decode("ascii")
+                ext["A_%s_%d" % (q["id"], i)] = "./audio/" + fn
+    # 连续对话：对方台词 + 参考答法音频
+    for dl in dlg["dialogues"]:
+        for t in dl["turns"]:
+            p = os.path.join(BASE, "audio", "Q-" + t["id"] + ".mp3")
+            if not os.path.exists(p):
+                missing.append("Q_" + t["id"]); continue
+            audio["Q_" + t["id"]] = base64.b64encode(open(p, "rb").read()).decode("ascii")
+            for i, _a in enumerate(t["answers"]):
+                fn = "A-%s-%d.mp3" % (t["id"], i)
+                p = os.path.join(BASE, "audio", fn)
+                if not os.path.exists(p):
+                    missing.append("A_%s_%d" % (t["id"], i)); continue
+                ext["A_%s_%d" % (t["id"], i)] = "./audio/" + fn
     if missing:
         print("缺少音频:", missing); sys.exit(1)
 
@@ -35,7 +51,9 @@ def main():
     qa_code = open(os.path.join(BASE, "qa_part.js"), encoding="utf-8").read()
     html = tpl.replace("/*__DATA__*/", json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     html = html.replace("/*__QA_DATA__*/", json.dumps(qa, ensure_ascii=False, separators=(",", ":")))
+    html = html.replace("/*__DLG_DATA__*/", json.dumps(dlg, ensure_ascii=False, separators=(",", ":")))
     html = html.replace("/*__AUDIO__*/", json.dumps(audio, separators=(",", ":")))
+    html = html.replace("/*__EXT_AUDIO__*/", json.dumps(ext, separators=(",", ":")))
     html = html.replace("/*__QA_CODE__*/", qa_code)
     out = os.path.join(BASE, "index.html")
     open(out, "w", encoding="utf-8").write(html)
@@ -44,7 +62,7 @@ def main():
     manifest = {
         "name": "旅行英语 · 开口就能用",
         "short_name": "旅行英语",
-        "description": "215 句旅行英语 + 33 道情景问答（开口练，AI 帮你改语法、给更自然的说法）。",
+        "description": "215 句旅行英语 + 33 道单句问答 + 3 条连续对话（AI 帮你改语法、给更自然的说法）。",
         "start_url": "./index.html",
         "scope": "./",
         "display": "standalone",
@@ -96,7 +114,8 @@ self.addEventListener('fetch', function (e) {
 
     items = sum(len(s["items"]) for s in data["scenes"])
     qa_items = sum(len(p["questions"]) for p in qa["packs"])
-    print("index.html %.2f MB, cards %d, qa %d, audio %d, cache %s" % (len(html.encode("utf-8")) / 1048576.0, items, qa_items, len(audio), ver))
+    dlg_turns = sum(len(d["turns"]) for d in dlg["dialogues"])
+    print("index.html %.2f MB, cards %d, qa %d, dialogues %d (%d turns), embedded audio %d, external audio %d, cache %s" % (len(html.encode("utf-8")) / 1048576.0, items, qa_items, len(dlg["dialogues"]), dlg_turns, len(audio), len(ext), ver))
 
 if __name__ == "__main__":
     main()

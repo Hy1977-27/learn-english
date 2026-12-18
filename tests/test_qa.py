@@ -53,7 +53,7 @@ try:
 
         # ---------- A. 无 Key 状态 ----------
         check(page.locator(".qa-banner").count() == 1, "home shows qa banner")
-        check("已练 0 / 33 题" in page.locator(".qa-banner").inner_text(), "banner shows 0 / 33")
+        check("单句 0 / 33" in page.locator(".qa-banner").inner_text(), "banner shows 单句 0 / 33")
         no_overflow(page, "home with banner")
         page.screenshot(path=str(SHOTS / "qa_01_home.png"), full_page=True)
 
@@ -219,7 +219,7 @@ try:
         page.click('[data-act="qa-done-home"]')
         page.wait_for_timeout(200)
         check(page.evaluate("__te.view.name") == "home", "done → home")
-        check("已练 1 / 33 题" in page.locator(".qa-banner").inner_text(), "banner updated to 1 / 33")
+        check("单句 1 / 33" in page.locator(".qa-banner").inner_text(), "banner updated to 单句 1 / 33")
         page.screenshot(path=str(SHOTS / "qa_16_home_after.png"), full_page=True)
 
         real_errors = [e for e in errors if "favicon" not in e.lower()]

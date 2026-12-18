@@ -1,9 +1,9 @@
 # 旅行英语 · 开口就能用
 
-手机网页 App（PWA）：215 句出国旅行英语卡片 + **33 道「开口练 · 情景问答」**（说错没关系，AI 帮你改语法、给更自然的说法）。
+手机网页 App（PWA）：215 句出国旅行英语卡片 + **33 道单句问答** + **3 条连续对话（9/10/10 轮）**，均属「开口练」：说错没关系，AI 帮你改语法、给更自然的说法。
 
 - 线上地址：https://hy1977-27.github.io/learn-english/
-- 卡片部分单文件离线可用：全部句子和 mp3 发音（美式女声，edge-tts）内嵌在 `index.html`（约 4.8 MB）
+- 主体离线可用：卡片音频、提问/对方台词音频内嵌在 `index.html`（约 4.3 MB）；**参考答法音频不内嵌**，放 `audio/A-*.mp3` 按需加载（离线未缓存时自动回退手机朗读）
 - 开口练需要联网：iPhone 录音（m4a）→ 硅基流动 `Qwen3-ASR-1.7B` 听写 → `DeepSeek-V4.1-Flash` 批改；费用走用户自己的硅基流动账号（一个月约 2～5 元）
 - 学习记录存手机浏览器 localStorage；API Key 单独存 `travel-english-sf-key`，不写进代码、不进仓库
 - 添加到 iPhone 主屏幕：Safari → 分享 → 添加到主屏幕；Service Worker 离线缓存
@@ -13,15 +13,17 @@
 | 文件 | 说明 |
 |---|---|
 | `data.json` | 215 句卡片内容：场景、中文、英文、小提示 |
-| `qa.json` | 开口练 33 题：5 组保命句 15 问 + 3 个场景各 6 问（提问/中文/小提示/句型/关键词/2 个参考答法） |
-| `audio/*.mp3` | 卡片 `<id>.mp3`；提问 `Q-<qid>.mp3`；参考答法 `A-<qid>-<i>.mp3` |
+| `qa.json` | 单句问答 33 题：5 组保命句 15 问 + 3 个场景各 6 问（提问/中文/小提示/句型/关键词/2 个参考答法） |
+| `dialogue.json` | 连续对话 3 条 29 轮：入境海关 9 轮、酒店入住 10 轮、餐厅点餐 10 轮 |
+| `audio/*.mp3` | 卡片 `<id>.mp3`；提问/对方台词 `Q-<id>.mp3`（内嵌）；参考答法 `A-<id>-<i>.mp3`（外置按需加载） |
 | `app_template.html` | App 模板（CSS + 主逻辑，`/*__QA_CODE__*/` 注入开口练代码） |
-| `qa_part.js` | 开口练逻辑：录音（MediaRecorder）、听写、AI 批改、改文字重批、再读校验、Key 设置 |
+| `qa_part.js` | 开口练逻辑：录音（MediaRecorder）、听写、AI 批改、改文字重批、再读校验、连续对话与总复盘、Key 设置 |
 | `build.py` | 打包生成 `index.html`、`manifest.webmanifest`、`sw.js` |
 | `gen_audio.py` | 生成/补全卡片 + 开口练全部音频（已存在的跳过） |
 | `gen_icons.py` | 由 `icon.svg` 生成 icon-180/192/512.png |
 | `tests/test_functional.py` | 卡片复习流程功能自测（手机仿真） |
-| `tests/test_qa.py` | 开口练端到端自测：假麦克风播放答案 → 真实听写/批改 → 改文字 → 再读 → 完成页（需 `SILICONFLOW_API_KEY` 环境变量） |
+| `tests/test_qa.py` | 单句问答端到端自测：假麦克风播放答案 → 真实听写/批改 → 改文字 → 再读 → 完成页（需 `SILICONFLOW_API_KEY` 环境变量） |
+| `tests/test_dialogue.py` | 连续对话端到端自测：3 条长对话入口 → 入境海关 9 轮真实录/听写/批改 → 再读 → 总复盘 → 进度（需 `SILICONFLOW_API_KEY`） |
 | `_screens/` | 测试截图（未入库） |
 
 ## 修改内容后重新发布
@@ -31,9 +33,22 @@
 python3 gen_audio.py                  # 2. 补新音频
 python3 build.py                      # 3. 重新打包
 python3 tests/test_functional.py      # 4. 自测（卡片）
-SILICONFLOW_API_KEY=sk-xxx python3 tests/test_qa.py   # 5. 自测（开口练，真实调用约几分钱）
+SILICONFLOW_API_KEY=pk-xxx python3 tests/test_qa.py        # 5. 自测（单句问答，真实调用约几分钱）
+SILICONFLOW_API_KEY=pk-xxx python3 tests/test_dialogue.py # 6. 自测（连续对话，约 4 分钱）
 git add -A && git commit -m "update" && git push
 ```
+
+## 连续对话流程（v0.3 · 方式 A）
+
+1. 开口练首页 →「连续对话 · 完整流程」→ 选一条（入境海关 9 轮 / 酒店入住 10 轮 / 餐厅点餐 10 轮）
+2. 每轮：听对方说（慢速/常速 + 中文 + 小提示）→ 可看提示（句型/关键词/2 个参考答法）→ 录音提交 → 马上批改
+3. 第 2 轮起顶部有「前面聊了 N 轮（点开看）」可回看对话上下文
+4. 每轮可「🔁 照着说一遍」；点「下一轮 →」继续（对话按顺序从头开始，9～10 轮一口气聊完）
+5. 最后一轮「完成对话 ✓」→ 总复盘：聊了几轮 / 意思答到 / 再读通过 + 逐轮「对方 / 你 / 更自然 / 改」
+6. 进度按轮记在 `state.dlg`；整条全部完成才在列表显示 ✓；计入连续天数与累计学习天数
+
+- 对话批改用独立提示词 `DL_SYSTEM_PROMPT`，把之前的对话历史 + 本轮对方台词 + 参考答法一起给模型，判断「这轮有没有接上」
+- 详情页的对方台词可点 🔊 试听；列表点开只读，整段必须按顺序从第 1 轮开始
 
 ## 开口练流程（v0.2）
 

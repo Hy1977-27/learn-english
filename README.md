@@ -2,7 +2,7 @@
 
 手机网页 App（PWA）：215 句出国旅行英语卡片 + **33 道「开口练 · 情景问答」**（说错没关系，AI 帮你改语法、给更自然的说法）。
 
-- 线上地址：https://hy1977-27.github.io/travel-english/
+- 线上地址：https://hy1977-27.github.io/learn-english/
 - 卡片部分单文件离线可用：全部句子和 mp3 发音（美式女声，edge-tts）内嵌在 `index.html`（约 4.8 MB）
 - 开口练需要联网：iPhone 录音（m4a）→ 硅基流动 `Qwen3-ASR-1.7B` 听写 → `DeepSeek-V4.1-Flash` 批改；费用走用户自己的硅基流动账号（一个月约 2～5 元）
 - 学习记录存手机浏览器 localStorage；API Key 单独存 `travel-english-sf-key`，不写进代码、不进仓库

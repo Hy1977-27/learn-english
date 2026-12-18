@@ -911,6 +911,26 @@ DLGS.forEach(function(d){
 function dlgById(id){ return DLGBY[id] || null; }
 function dlgTurnsDone(d){ var n = 0; d.turns.forEach(function(t){ if (state.dlg[t.id] && state.dlg[t.id].done) n++; }); return n; }
 function dlgDoneCount(){ var n = 0; DLGS.forEach(function(d){ if (dlgTurnsDone(d) === d.turns.length) n++; }); return n; }
+function dlgResumeIndex(d){
+  var i = 0;
+  while (i < d.turns.length && state.dlg[d.turns[i].id] && state.dlg[d.turns[i].id].done) i++;
+  return i >= d.turns.length ? 0 : i;
+}
+function qaPackResumeIndex(p){
+  var i = 0;
+  while (i < p.questions.length && state.qa[p.questions[i].id] && state.qa[p.questions[i].id].done) i++;
+  return i >= p.questions.length ? 0 : i;
+}
+function dlgHistoryFromState(d, upTo){
+  var h = [];
+  for (var j = 0; j < upTo && j < d.turns.length; j++) {
+    var t = d.turns[j], st = state.dlg[t.id];
+    if (st && st.done) {
+      h.push({ id:t.id, transcript: st.transcript || '（之前练过）', result: st.result || null, rereadOk: !!st.reread });
+    }
+  }
+  return h;
+}
 var KEY_STORE = 'travel-english-sf-key';
 var SF_BASE = 'https://api.siliconflow.cn/v1';
 var SF_ASR = 'Qwen/Qwen3-ASR-1.7B';
@@ -1032,7 +1052,9 @@ function renderQAPack(id){
       '<span class="li-txt"><span class="row-zh">' + esc(q.q_zh) + '</span><span class="row-en">' + esc(q.q_en) + '</span></span></button>' +
       '<span class="li-right">' + pill + '<button class="li-play" data-act="play" data-id="Q_' + q.id + '" aria-label="播放">🔊</button></span></div>';
   }).join('');
-  var label = dn === 0 ? '开始练（共 ' + n + ' 题）' : (dn < n ? '继续练（共 ' + n + ' 题）' : '再练一遍（共 ' + n + ' 题）');
+  var startIdx = qaPackResumeIndex(p);
+  var label = dn === 0 ? '开始练（共 ' + n + ' 题）' : (dn < n ? '继续练（还剩 ' + (n - dn) + ' 题）' : '再练一遍（共 ' + n + ' 题）');
+  var ghost = (dn > 0 && dn < n) ? '<button class="btn ghost wide" style="margin-top:10px" data-act="qa-restart-pack" data-id="' + p.id + '">从头开始练</button>' : '';
   var warn = hasKey ? '' : '<div class="qa-warn"><div><b>还差一步：</b>先在「设置」里填写硅基流动 API Key，才能开口练。</div><button class="btn primary small" data-act="qa-go-settings">去设置</button></div>';
   return '<div class="sub-top"><button class="back-btn" data-act="back">‹ 返回</button></div>' +
     '<section class="scene-head">' +
@@ -1040,7 +1062,7 @@ function renderQAPack(id){
       '<h1 class="scene-title">' + esc(p.title) + '</h1>' +
       '<div class="scene-note">' + esc(p.note) + '</div>' +
       '<div class="mini-prog"><div class="mp-bar"><i style="width:' + Math.round(dn / n * 100) + '%"></i></div><span>已练 ' + dn + ' / ' + n + ' 题</span></div>' +
-      '<button class="btn primary big" data-act="qa-start-pack" data-id="' + p.id + '">' + label + '</button>' +
+      '<button class="btn primary big" data-act="qa-start-pack" data-id="' + p.id + '">' + label + '</button>' + ghost +
     '</section>' + warn +
     '<div class="list-card li-card">' + rows + '</div>' +
     '<div class="hint-line">点问题可以单独练这一题；点 🔊 可以先听对方怎么问</div>';
@@ -1057,7 +1079,9 @@ function renderDlgPack(id){
       '<span class="li-txt"><span class="row-zh">' + esc(t.q_en) + '</span><span class="row-en">' + esc(t.q_zh) + '</span></span></div>' +
       '<span class="li-right">' + pill + '<button class="li-play" data-act="play" data-id="Q_' + t.id + '" aria-label="播放">🔊</button></span></div>';
   }).join('');
-  var label = dn === n ? '再聊一遍（共 ' + n + ' 轮）' : '开始对话（共 ' + n + ' 轮）';
+  var startIdx = dlgResumeIndex(d);
+  var label = dn === 0 ? '开始对话（共 ' + n + ' 轮）' : (dn < n ? '继续对话（第 ' + (startIdx + 1) + ' 轮）' : '再聊一遍（共 ' + n + ' 轮）');
+  var ghost = (dn > 0 && dn < n) ? '<button class="btn ghost wide" style="margin-top:10px" data-act="dlg-restart" data-id="' + d.id + '">从头重新开始</button>' : '';
   var warn = hasKey ? '' : '<div class="qa-warn"><div><b>还差一步：</b>先在「设置」里填写硅基流动 API Key，才能开口练。</div><button class="btn primary small" data-act="qa-go-settings">去设置</button></div>';
   return '<div class="sub-top"><button class="back-btn" data-act="back">‹ 返回</button></div>' +
     '<section class="scene-head">' +
@@ -1065,33 +1089,36 @@ function renderDlgPack(id){
       '<h1 class="scene-title">' + esc(d.title) + '</h1>' +
       '<div class="scene-note">' + esc(d.note) + '</div>' +
       '<div class="mini-prog"><div class="mp-bar"><i style="width:' + Math.round(dn / n * 100) + '%"></i></div><span>已完成 ' + dn + ' / ' + n + ' 轮</span></div>' +
-      '<button class="btn primary big" data-act="dlg-start" data-id="' + d.id + '">' + label + '</button>' +
+      '<button class="btn primary big" data-act="dlg-start" data-id="' + d.id + '">' + label + '</button>' + ghost +
     '</section>' + warn +
     '<div class="list-card li-card">' + rows + '</div>' +
-    '<div class="hint-line">整段对话按顺序从头聊；点 🔊 可以先听对方要说什么</div>';
+    '<div class="hint-line">退出后会从上次停下的那一轮接着聊；点 🔊 可以先听对方要说什么</div>';
 }
 
 /* ---------- 开口练 · 答题会话 ---------- */
-function qaStart(packId, qids, prevView){
+function qaStart(packId, qids, prevView, startIndex){
   if (rec) stopRecSilently();
-  qa = { kind:'single', packId:packId, qids:qids.slice(), i:0, phase:'ask', hintOpen:false, recMode:null,
+  qids = qids.slice();
+  var si = startIndex || 0; if (si < 0 || si >= qids.length) si = 0;
+  qa = { kind:'single', packId:packId, qids:qids, i:si, phase:'ask', hintOpen:false, recMode:null,
          transcript:'', transcript2:'', result:null, recheck:null, error:'', editOpen:false,
          stageText:'', curDone:false, curRereadOk:false, history:[], curEntry:null,
          stats:{ practiced:0, corrected:0, off:0, rereadOk:0 } };
   view = { name:'qa_session', back: prevView || { name:'qa_pack', id:packId, back:{ name:'qa' } } };
   render();
-  playAudio('Q_' + qa.qids[0], false);
+  playAudio('Q_' + qa.qids[qa.i], false);
 }
-function dlgStart(dlgId, prevView){
+function dlgStart(dlgId, prevView, startIndex){
   if (rec) stopRecSilently();
   var d = dlgById(dlgId); if (!d) return;
-  qa = { kind:'dialogue', dlgId:dlgId, packId:null, qids:d.turns.map(function(t){ return t.id; }), i:0, phase:'ask', hintOpen:false, recMode:null,
+  var si = startIndex || 0; if (si < 0 || si >= d.turns.length) si = 0;
+  qa = { kind:'dialogue', dlgId:dlgId, packId:null, qids:d.turns.map(function(t){ return t.id; }), i:si, phase:'ask', hintOpen:false, recMode:null,
          transcript:'', transcript2:'', result:null, recheck:null, error:'', editOpen:false,
-         stageText:'', curDone:false, curRereadOk:false, history:[], curEntry:null,
+         stageText:'', curDone:false, curRereadOk:false, history:dlgHistoryFromState(d, si), curEntry:null,
          stats:{ practiced:0, corrected:0, off:0, rereadOk:0 } };
   view = { name:'qa_session', back: prevView || { name:'dlg_pack', id:dlgId, back:{ name:'qa' } } };
   render();
-  playAudio('Q_' + qa.qids[0], false);
+  playAudio('Q_' + qa.qids[qa.i], false);
 }
 function qaLeave(){
   if (rec) stopRecSilently();
@@ -1266,20 +1293,25 @@ function renderQADone(sm){
   if (!sm) return renderQA();
   var p = packById(sm.packId) || { title:'开口练', emoji:'🎉' };
   var total = sm.qids.length;
-  var practiced = sm.stats.practiced || 0;
-  var okCount = Math.max(0, practiced - (sm.stats.off || 0));
+  var doneNow = 0, okCount = 0, rereadCnt = 0;
+  sm.qids.forEach(function(id){
+    var st = state.qa[id];
+    if (st && st.done) { doneNow++; if (st.verdict === 'ok') okCount++; if (st.reread) rereadCnt++; }
+  });
+  if (doneNow === 0) doneNow = sm.stats.practiced || 0;
+  if (rereadCnt === 0) rereadCnt = sm.stats.rereadOk || 0;
   var note;
   if (sm.stats.corrected > 0) note = '有 ' + sm.stats.corrected + ' 题 AI 给了更自然的说法，能记住 1 个就赚了。';
-  else if (practiced > 0) note = '每句都答在点上，状态不错！';
+  else if (doneNow > 0) note = '每句都答在点上，状态不错！';
   else note = '慢慢来，下次接着练。';
   return '<div class="done-wrap">' +
     '<div class="done-emoji">🎉</div>' +
     '<h1 class="done-title">练完啦！</h1>' +
     '<div class="done-sub">' + esc(p.emoji + ' ' + p.title) + ' · 共 ' + total + ' 题</div>' +
     '<div class="done-tiles">' +
-      '<div class="tile"><b>' + practiced + ' / ' + total + '</b><span>练了几题</span></div>' +
+      '<div class="tile"><b>' + doneNow + ' / ' + total + '</b><span>已练几题</span></div>' +
       '<div class="tile"><b>' + okCount + '</b><span>意思答到</span></div>' +
-      '<div class="tile"><b>' + (sm.stats.rereadOk || 0) + '</b><span>再读通过</span></div>' +
+      '<div class="tile"><b>' + rereadCnt + '</b><span>再读通过</span></div>' +
     '</div>' +
     '<div class="done-note good">' + note + '</div>' +
     '<div class="done-next">明天再来练，开口会越来越顺</div>' +
@@ -1291,9 +1323,17 @@ function renderQADone(sm){
 function renderDlgRecap(sm){
   if (!sm) return renderQA();
   var d = dlgById(sm.dlgId) || { title:'连续对话', emoji:'🎉' };
-  var total = sm.qids.length, practiced = sm.stats.practiced || 0;
-  var okCount = Math.max(0, practiced - (sm.stats.off || 0));
-  var items = (sm.history || []).map(function(h, idx){
+  var total = sm.qids.length;
+  var histAll = sm.history || [];
+  var doneCount = histAll.length || (sm.stats.practiced || 0);
+  if (doneCount === 0) doneCount = sm.stats.practiced || 0;
+  var okCount = 0, rereadCnt = 0;
+  histAll.forEach(function(h){
+    var st = state.dlg[h.id];
+    if ((st && st.verdict === 'ok') || (!st && h.result && h.result.meaning_ok)) okCount++;
+    if ((st && st.reread) || h.rereadOk) rereadCnt++;
+  });
+  var items = histAll.map(function(h, idx){
     var t = DLTURN[h.id], r = h.result || {};
     var corr = '';
     if (r.corrections && r.corrections.length) {
@@ -1314,9 +1354,9 @@ function renderDlgRecap(sm){
     '<h1 class="done-title">整段对话完成！</h1>' +
     '<div class="done-sub">' + esc(d.emoji + ' ' + d.title) + ' · 共 ' + total + ' 轮</div>' +
     '<div class="done-tiles">' +
-      '<div class="tile"><b>' + practiced + ' / ' + total + '</b><span>聊了几轮</span></div>' +
+      '<div class="tile"><b>' + doneCount + ' / ' + total + '</b><span>聊了几轮</span></div>' +
       '<div class="tile"><b>' + okCount + '</b><span>意思答到</span></div>' +
-      '<div class="tile"><b>' + (sm.stats.rereadOk || 0) + '</b><span>再读通过</span></div>' +
+      '<div class="tile"><b>' + rereadCnt + '</b><span>再读通过</span></div>' +
     '</div>' +
     '<div class="recap-title">整段对话复盘</div>' +
     '<div class="recap-list">' + items + '</div>' +
@@ -1336,14 +1376,24 @@ function qaClick(act, el){
     view = { name:'settings', back:backView }; render(); return true;
   }
   if (act === 'dlg-open-pack') { view = { name:'dlg_pack', id:id, back:{ name:'qa' } }; render(); return true; }
-  if (act === 'dlg-start') { dlgStart(id, { name:'dlg_pack', id:id, back:{ name:'qa' } }); return true; }
+  if (act === 'dlg-start') {
+    var dsel = dlgById(id);
+    if (dsel) dlgStart(id, { name:'dlg_pack', id:id, back:{ name:'qa' } }, dlgResumeIndex(dsel));
+    return true;
+  }
+  if (act === 'dlg-restart') { dlgStart(id, { name:'dlg_pack', id:id, back:{ name:'qa' } }, 0); return true; }
   if (act === 'qa-open-pack') { view = { name:'qa_pack', id:id, back:{ name:'qa' } }; render(); return true; }
   if (act === 'qa-start-pack') {
     var p = packById(id);
-    if (p) qaStart(id, p.questions.map(function(q){ return q.id; }), { name:'qa_pack', id:id, back:{ name:'qa' } });
+    if (p) qaStart(id, p.questions.map(function(q){ return q.id; }), { name:'qa_pack', id:id, back:{ name:'qa' } }, qaPackResumeIndex(p));
     return true;
   }
-  if (act === 'qa-open-q') { qaStart(QPACK_OF[id], [id], { name:'qa_pack', id:QPACK_OF[id], back:{ name:'qa' } }); return true; }
+  if (act === 'qa-restart-pack') {
+    var pr = packById(id);
+    if (pr) qaStart(id, pr.questions.map(function(q){ return q.id; }), { name:'qa_pack', id:id, back:{ name:'qa' } }, 0);
+    return true;
+  }
+  if (act === 'qa-open-q') { qaStart(QPACK_OF[id], [id], { name:'qa_pack', id:QPACK_OF[id], back:{ name:'qa' } }, 0); return true; }
   if (act === 'back' && view.name === 'qa_session') { qaLeave(); return true; }
   if (act === 'qa-toggle-hint') { if (qa) { qa.hintOpen = !qa.hintOpen; render(true); } return true; }
   if (act === 'qa-record') { qaBeginRecord(el.getAttribute('data-mode') === 'reread' ? 'reread' : 'answer'); return true; }
@@ -1365,8 +1415,8 @@ function qaClick(act, el){
   if (act === 'qa-done-home') { view = { name:'home' }; render(); return true; }
   if (act === 'qa-again') {
     if (qaLast) {
-      if (qaLast.kind === 'dialogue') dlgStart(qaLast.dlgId, { name:'dlg_pack', id:qaLast.dlgId, back:{ name:'qa' } });
-      else qaStart(qaLast.packId, qaLast.qids, { name:'qa_pack', id:qaLast.packId, back:{ name:'qa' } });
+      if (qaLast.kind === 'dialogue') dlgStart(qaLast.dlgId, { name:'dlg_pack', id:qaLast.dlgId, back:{ name:'qa' } }, 0);
+      else qaStart(qaLast.packId, qaLast.qids, { name:'qa_pack', id:qaLast.packId, back:{ name:'qa' } }, 0);
     }
     return true;
   }
@@ -1601,7 +1651,7 @@ function dlFeedback(dlgId, index, history, qid, transcript, key){
   (history || []).forEach(function(h){
     var ht = DLTURN[h.id];
     lines.push('对方：' + ht.q_en);
-    lines.push('学生：' + h.transcript);
+    if (h.transcript && h.transcript !== '（之前练过）') lines.push('学生：' + h.transcript);
   });
   lines.push('对方：' + q.q_en + '（中文：' + q.q_zh + '）');
   var refs = q.answers.map(function(a, i){ return (i + 1) + '. ' + a.en; }).join('\n');
@@ -1626,19 +1676,31 @@ function markDlgTurnDone(qid, res){
   touchStreak();
   var st = state.dlg[qid] || { done:false, times:0, reread:false };
   st.done = true; st.times = (st.times || 0) + 1; st.last = t; st.verdict = res.meaning_ok ? 'ok' : 'off';
+  st.transcript = qa ? qa.transcript : (st.transcript || '');
+  st.result = res;
   state.dlg[qid] = st;
   var d = dayRec(); d.q = (d.q || 0) + 1;
 }
 function applyFeedbackResult(res, qid){
-  qa.result = res; qa.phase = 'feedback'; qa.error = ''; qa.editOpen = false; qa.hintOpen = false;
   var isDlg = qa.kind === 'dialogue';
-  if (isDlg) qa.curEntry = { id:qid, transcript:qa.transcript, result:res, rereadOk:false };
+  var prevRereadOk = !!(qa.curEntry && qa.curEntry.rereadOk);
+  qa.result = res; qa.phase = 'feedback'; qa.error = ''; qa.editOpen = false; qa.hintOpen = false;
+  if (isDlg) qa.curEntry = { id:qid, transcript:qa.transcript, result:res, rereadOk:prevRereadOk };
   if (!qa.curDone) {
     qa.curDone = true;
     qa.stats.practiced++;
     if (!res.meaning_ok) qa.stats.off++;
     if (res.corrections.length) qa.stats.corrected++;
     if (isDlg) markDlgTurnDone(qid, res); else markQADone(qid, res);
+  } else {
+    // 改文字重批后，把本机保存的结果一并更新（退出一会儿再回来复盘/续聊看到的才是新的）
+    if (isDlg) {
+      var sd = state.dlg[qid];
+      if (sd && sd.done) { sd.transcript = qa.transcript; sd.result = res; sd.verdict = res.meaning_ok ? 'ok' : 'off'; }
+    } else {
+      var sq = state.qa[qid];
+      if (sq && sq.done) sq.verdict = res.meaning_ok ? 'ok' : 'off';
+    }
   }
   save();
   render();
